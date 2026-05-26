@@ -1,10 +1,4 @@
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/faf02cc4-3139-4fb3-96fd-a9108ae55420
-
 ## Run Locally
 
 **Prerequisites:**  Node.js
