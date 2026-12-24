@@ -1,493 +1,390 @@
-import express from "express";
-import { createServer as createViteServer } from "vite";
-import nodemailer from "nodemailer";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
-import dns from "dns";
-import Papa from "papaparse";
+import 'dotenv/config';
+import express from 'express';
+import dns from 'node:dns';
+import fs from 'node:fs';
+import path from 'node:path';
+import nodemailer from 'nodemailer';
+import { ImapFlow } from 'imapflow';
+import { simpleParser } from 'mailparser';
+import { createServer as createViteServer } from 'vite';
+import {
+  ALLOWED_IMAP_PORTS,
+  ALLOWED_SMTP_PORTS,
+  extractSpreadsheetIdFromUrl,
+  isValidEmail,
+  resolveAndValidateMailHost,
+  sanitizeHeaderValue,
+  stripHtmlTags,
+  validatePort,
+} from './server/mailSecurity.ts';
 
-// Fix for Render ENETUNREACH errors - force IPv4 first
+// Prefer IPv4 first on cloud containers to avoid ENETUNREACH on SMTP/IMAP sockets
 dns.setDefaultResultOrder('ipv4first');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-// Memory storage for jobs
-interface JobStatus {
-  total: number;
-  sent: number;
-  errors: Array<{ email: string; error: string }>;
-  status: 'running' | 'completed' | 'failed' | 'stopped';
-  pausedUntil: number | null;
-  lastSentEmail: string | null;
+app.use(express.json({ limit: '2mb' }));
+
+interface ResolvedSmtpCredentials {
+  host: string;
+  resolvedIp: string;
+  family: 4 | 6;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
 }
 
-const jobs = new Map<string, JobStatus>();
-
-const storage = multer.memoryStorage();
-const upload = multer({ storage });
-
-app.use(express.json({ limit: '100mb' }));
-
-// Helper to extract Spreadsheet ID from Google Sheet URL
-function extractSpreadsheetId(url: string): string | null {
-  if (!url || typeof url !== 'string') return null;
-  const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  return match ? match[1] : null;
+interface ResolvedImapCredentials {
+  host: string;
+  resolvedIp: string;
+  family: 4 | 6;
+  port: number;
+  user: string;
+  pass: string;
 }
 
-// Helper to extract Google Drive File ID from link or raw ID
-function extractFileId(url: string): string | null {
-  if (!url || typeof url !== 'string') return null;
-  
-  const match1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (match1) return match1[1];
-  
-  const match2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (match2) return match2[1];
-  
-  const docIdPattern = /^[a-zA-Z0-9_-]{33,45}$/;
-  if (docIdPattern.test(url.trim())) {
-    return url.trim();
+async function resolveSmtpCredentials(
+  rawConfig: any,
+  useServerEnv: boolean
+): Promise<ResolvedSmtpCredentials> {
+  const hostInput = useServerEnv ? process.env.SMTP_HOST : rawConfig?.host;
+  const portInput = useServerEnv ? process.env.SMTP_PORT || 465 : rawConfig?.port ?? 465;
+  const userInput = useServerEnv ? process.env.SMTP_USER : rawConfig?.user;
+  const passInput = useServerEnv ? process.env.SMTP_PASS : rawConfig?.pass;
+
+  if (!isValidEmail(userInput)) {
+    throw new Error('Please enter a valid SMTP email address (e.g. hello@yourdomain.com).');
   }
-  
-  return null;
-}
-
-// Helper to download a public Google Drive file
-async function fetchGoogleDriveFile(fileId: string): Promise<{ buffer: Buffer; contentType: string; filename: string | null } | null> {
-  const directUrl = `https://docs.google.com/uc?export=download&id=${fileId}`;
-  try {
-    const res = await fetch(directUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-      }
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    const arrayBuffer = await res.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const contentType = res.headers.get("content-type") || "application/pdf";
-
-    // Extract original filename from Content-Disposition header if available
-    let filename: string | null = null;
-    const contentDisposition = res.headers.get("content-disposition");
-    if (contentDisposition) {
-      // Look for filename*=UTF-8''Form10BE.pdf first
-      const utf8Match = contentDisposition.match(/filename\*=utf-8''([^"';\n\r]+)/i);
-      if (utf8Match && utf8Match[1]) {
-        filename = decodeURIComponent(utf8Match[1].trim());
-      } else {
-        // Fallback to filename="Form10BE.pdf" or filename=Form10BE.pdf
-        const simpleMatch = contentDisposition.match(/filename=["']?([^"';\n\r]+)["']?/i);
-        if (simpleMatch && simpleMatch[1]) {
-          filename = decodeURIComponent(simpleMatch[1].trim());
-        }
-      }
-    }
-
-    return { buffer, contentType, filename };
-  } catch (e: any) {
-    console.error(`Error downloading Google Drive file ID ${fileId}:`, e.message);
-    return null;
+  if (typeof passInput !== 'string' || passInput.length === 0) {
+    throw new Error('SMTP password or app password is required.');
   }
+
+  const port = validatePort(portInput, ALLOWED_SMTP_PORTS, 'SMTP');
+  const validatedHost = await resolveAndValidateMailHost(hostInput);
+  const secure = port === 465 ? true : Boolean(rawConfig?.secure === true && port === 465);
+
+  return {
+    host: validatedHost.hostname,
+    resolvedIp: validatedHost.address,
+    family: validatedHost.family,
+    port,
+    secure,
+    user: userInput.trim(),
+    pass: passInput,
+  };
 }
 
-// Logger middleware
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
-  next();
+async function resolveImapCredentials(
+  rawConfig: any,
+  useServerEnv: boolean
+): Promise<ResolvedImapCredentials> {
+  const hostInput = useServerEnv ? process.env.IMAP_HOST || process.env.SMTP_HOST : rawConfig?.host;
+  const portInput = useServerEnv ? process.env.IMAP_PORT || 993 : rawConfig?.port ?? 993;
+  const userInput = useServerEnv ? process.env.IMAP_USER || process.env.SMTP_USER : rawConfig?.user;
+  const passInput = useServerEnv ? process.env.IMAP_PASS || process.env.SMTP_PASS : rawConfig?.pass;
+
+  if (!isValidEmail(userInput)) {
+    throw new Error('Please enter a valid IMAP email address.');
+  }
+  if (typeof passInput !== 'string' || passInput.length === 0) {
+    throw new Error('IMAP password or app password is required.');
+  }
+
+  const port = validatePort(portInput, ALLOWED_IMAP_PORTS, 'IMAP');
+  const validatedHost = await resolveAndValidateMailHost(hostInput);
+
+  return {
+    host: validatedHost.hostname,
+    resolvedIp: validatedHost.address,
+    family: validatedHost.family,
+    port,
+    user: userInput.trim(),
+    pass: passInput,
+  };
+}
+
+function createPinnedTransporter(creds: ResolvedSmtpCredentials) {
+  return nodemailer.createTransport({
+    host: creds.resolvedIp,
+    port: creds.port,
+    secure: creds.secure,
+    requireTLS: !creds.secure,
+    auth: {
+      user: creds.user,
+      pass: creds.pass,
+    },
+    tls: {
+      servername: creds.host,
+      rejectUnauthorized: true,
+    },
+    disableFileAccess: true,
+    disableUrlAccess: true,
+    connectionTimeout: 25000,
+    greetingTimeout: 25000,
+    socketTimeout: 40000,
+  } as any);
+}
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
 });
 
-// API route to fetch & parse a public Google Sheet
-app.post("/api/fetch-sheet", async (req, res) => {
-  const { url } = req.body;
-  if (!url) {
-    return res.status(400).json({ error: "Missing Google Sheet URL" });
-  }
+app.get('/api/mail-defaults', (_req, res) => {
+  const hasServerSmtp = Boolean(
+    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
+  );
+  const hasServerImap = Boolean(
+    (process.env.IMAP_HOST || process.env.SMTP_HOST) &&
+      (process.env.IMAP_USER || process.env.SMTP_USER) &&
+      (process.env.IMAP_PASS || process.env.SMTP_PASS)
+  );
 
-  const spreadsheetId = extractSpreadsheetId(url);
+  res.json({
+    hasServerSmtp,
+    smtpHost: hasServerSmtp ? process.env.SMTP_HOST : '',
+    smtpPort: hasServerSmtp ? Number(process.env.SMTP_PORT || 465) : 465,
+    smtpUser: hasServerSmtp ? process.env.SMTP_USER : '',
+    hasServerImap,
+    imapHost: hasServerImap ? process.env.IMAP_HOST || process.env.SMTP_HOST : '',
+    imapPort: hasServerImap ? Number(process.env.IMAP_PORT || 993) : 993,
+    imapUser: hasServerImap ? process.env.IMAP_USER || process.env.SMTP_USER : '',
+  });
+});
+
+app.post('/api/smtp/verify', async (req, res) => {
+  try {
+    const { smtpConfig, useServerEnv } = req.body || {};
+    const creds = await resolveSmtpCredentials(smtpConfig, Boolean(useServerEnv));
+    const transporter = createPinnedTransporter(creds);
+    await transporter.verify();
+    transporter.close();
+    res.json({
+      success: true,
+      account: creds.user,
+      host: creds.host,
+      port: creds.port,
+    });
+  } catch (err: any) {
+    const msg = typeof err?.message === 'string' ? err.message : 'SMTP verification failed.';
+    const status = /invalid|required|not allowed|must be one of|restricted|resolve/i.test(msg)
+      ? 400
+      : 401;
+    res.status(status).json({ success: false, error: msg });
+  }
+});
+
+app.post('/api/smtp/send', async (req, res) => {
+  try {
+    const { smtpConfig, useServerEnv, message } = req.body || {};
+    if (!message || typeof message !== 'object') {
+      return res.status(400).json({ error: 'Message payload is required.' });
+    }
+
+    const to = typeof message.to === 'string' ? message.to.trim() : '';
+    if (!isValidEmail(to)) {
+      return res.status(400).json({ error: 'Valid recipient email address is required.' });
+    }
+
+    const subject = sanitizeHeaderValue(message.subject, 300);
+    if (!subject) {
+      return res.status(400).json({ error: 'Email subject is required.' });
+    }
+
+    const htmlBody = typeof message.htmlBody === 'string' ? message.htmlBody : '';
+    if (!htmlBody.trim()) {
+      return res.status(400).json({ error: 'Email body is required.' });
+    }
+
+    const fromName = sanitizeHeaderValue(message.fromName, 120);
+    const replyToRaw = typeof message.replyTo === 'string' ? message.replyTo.trim() : '';
+    const replyTo = replyToRaw ? (isValidEmail(replyToRaw) ? replyToRaw : null) : undefined;
+    if (replyTo === null) {
+      return res.status(400).json({ error: 'Reply-To must be a valid email address.' });
+    }
+
+    const creds = await resolveSmtpCredentials(smtpConfig, Boolean(useServerEnv));
+    const transporter = createPinnedTransporter(creds);
+
+    const safeFromName = fromName.replace(/"/g, "'");
+    const fromHeader = safeFromName ? `"${safeFromName}" <${creds.user}>` : creds.user;
+
+    const info = await transporter.sendMail({
+      from: fromHeader,
+      to,
+      replyTo,
+      subject,
+      text: stripHtmlTags(htmlBody),
+      html: htmlBody,
+    });
+    transporter.close();
+
+    res.json({
+      success: true,
+      messageId: info.messageId || '',
+    });
+  } catch (err: any) {
+    const msg = typeof err?.message === 'string' ? err.message : 'SMTP delivery failed.';
+    const status = /invalid|required|not allowed|must be one of|restricted|resolve/i.test(msg)
+      ? 400
+      : 502;
+    res.status(status).json({ error: msg });
+  }
+});
+
+app.post('/api/imap/scan-bounces', async (req, res) => {
+  let client: ImapFlow | null = null;
+  try {
+    const { imapConfig, useServerEnv, daysBack = 30, maxMessages = 250 } = req.body || {};
+    const creds = await resolveImapCredentials(imapConfig, Boolean(useServerEnv));
+
+    const safeDays = Math.min(365, Math.max(1, Number(daysBack) || 30));
+    const safeMax = Math.min(500, Math.max(10, Number(maxMessages) || 250));
+    const sinceDate = new Date(Date.now() - safeDays * 24 * 60 * 60 * 1000);
+
+    client = new ImapFlow({
+      host: creds.resolvedIp,
+      port: creds.port,
+      secure: true,
+      auth: {
+        user: creds.user,
+        pass: creds.pass,
+      },
+      tls: {
+        servername: creds.host,
+        rejectUnauthorized: true,
+      },
+      logger: false,
+      socketTimeout: 35000,
+    });
+
+    await client.connect();
+    const lock = await client.getMailboxLock('INBOX');
+    const messages: Array<{
+      id: string;
+      from: string;
+      subject: string;
+      date: string;
+      text: string;
+    }> = [];
+
+    try {
+      const uids = await client.search({ since: sinceDate });
+      if (uids && uids.length > 0) {
+        const recentUids = uids.slice(-safeMax).reverse();
+        for await (const msg of client.fetch(recentUids, {
+          uid: true,
+          envelope: true,
+          source: true,
+        })) {
+          const fromAddr = msg.envelope?.from?.[0]?.address || '';
+          const subject = msg.envelope?.subject || '';
+          const looksLikeBounce =
+            /mailer-daemon|postmaster|delivery|undeliver|bounce|failure|returned mail/i.test(
+              `${fromAddr} ${subject}`
+            );
+          if (!looksLikeBounce) continue;
+
+          let parsedText = '';
+          if (msg.source) {
+            try {
+              const parsed = await simpleParser(msg.source);
+              parsedText = `${parsed.text || ''}\n${
+                typeof parsed.html === 'string' ? stripHtmlTags(parsed.html) : ''
+              }`.slice(0, 12000);
+            } catch {
+              parsedText = msg.source.toString('utf8').slice(0, 12000);
+            }
+          }
+
+          messages.push({
+            id: String(msg.uid),
+            from: fromAddr,
+            subject,
+            date:
+              msg.envelope?.date instanceof Date
+                ? msg.envelope.date.toISOString()
+                : msg.envelope?.date
+                ? String(msg.envelope.date)
+                : new Date().toISOString(),
+            text: parsedText,
+          });
+        }
+      }
+    } finally {
+      lock.release();
+    }
+
+    await client.logout();
+    client = null;
+    res.json({ success: true, scannedAccount: creds.user, messages });
+  } catch (err: any) {
+    if (client) {
+      try {
+        await client.logout();
+      } catch {
+        client.close();
+      }
+    }
+    const msg = typeof err?.message === 'string' ? err.message : 'IMAP scan failed.';
+    const status = /invalid|required|not allowed|must be one of|restricted|resolve/i.test(msg)
+      ? 400
+      : 401;
+    res.status(status).json({ error: msg });
+  }
+});
+
+app.post('/api/fetch-sheet', async (req, res) => {
+  const spreadsheetId = extractSpreadsheetIdFromUrl(req.body?.url);
   if (!spreadsheetId) {
-    return res.status(400).json({ error: "Invalid Google Sheet URL. Could not extract Spreadsheet ID." });
+    return res.status(400).json({
+      error: 'Please enter a valid public https://docs.google.com/spreadsheets/d/... URL.',
+    });
   }
 
   try {
     const csvUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv`;
-    const response = await fetch(csvUrl);
-    
+    const response = await fetch(csvUrl, {
+      redirect: 'follow',
+      headers: { Accept: 'text/csv' },
+    });
     if (!response.ok) {
-      throw new Error(`Failed to fetch sheet. Check if Sheet is shared as "Anyone with link can view".`);
+      throw new Error(
+        'Could not fetch Google Sheet. Make sure sharing is set to "Anyone with the link can view".'
+      );
     }
-
     const csvText = await response.text();
-    const parsedData = Papa.parse(csvText, {
-      header: true,
-      skipEmptyLines: true,
-    });
-
-    let nameColumn = "name";
-    let emailColumn = "email";
-    let attachmentColumn = "attachment";
-
-    const recipients = parsedData.data.map((row: any) => {
-      const keys = Object.keys(row);
-      const nameKey = keys.find(k => k.trim().toLowerCase().includes('name')) || 'name';
-      const emailKey = keys.find(k => k.trim().toLowerCase().includes('email') || k.trim().toLowerCase().includes('mail')) || 'email';
-      const attachmentKey = keys.find(k => k.trim().toLowerCase().includes('attachment') || k.trim().toLowerCase().includes('link') || k.trim().toLowerCase().includes('drive') || k.trim().toLowerCase().includes('doc') || k.trim().toLowerCase().includes('pdf') || k.trim().toLowerCase().includes('url')) || 'attachment';
-
-      nameColumn = nameKey;
-      emailColumn = emailKey;
-      attachmentColumn = attachmentKey;
-
-      const cleanEmail = (raw: string) => {
-        if (!raw) return '';
-        const match = raw.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/);
-        return match ? match[1] : raw.trim();
-      };
-
-      return {
-        name: String(row[nameKey] || '').trim(),
-        email: cleanEmail(String(row[emailKey] || '')),
-        attachment: String(row[attachmentKey] || '').trim()
-      };
-    }).filter(r => r.name && r.email && r.email.includes('@'));
-
-    console.log(`Successfully fetched Google Sheet. Found ${recipients.length} valid recipient(s). Mapped headers - Name: ${nameColumn}, Email: ${emailColumn}, Attachment: ${attachmentColumn}`);
-    res.json({ 
-      recipients,
-      mapping: {
-        nameColumn,
-        emailColumn,
-        attachmentColumn
-      }
-    });
+    res.json({ spreadsheetId, csvText });
   } catch (err: any) {
-    console.error("Fetch Sheet error:", err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// API route to stop a campaign
-app.post("/api/stop-campaign/:jobId", (req, res) => {
-  const { jobId } = req.params;
-  const job = jobs.get(jobId);
-  if (job) {
-    job.status = 'stopped';
-    jobs.set(jobId, job);
-    console.log(`Job ${jobId} was manually stopped`);
-    return res.json({ success: true });
-  }
-  res.status(404).json({ error: "Job not found" });
-});
-
-// API route to start sending
-app.post("/api/send-emails", upload.single('attachment'), async (req, res) => {
-  try {
-    console.log("Received send-emails request");
-    
-    if (!req.body.data) {
-      console.error("Missing data field in request body");
-      return res.status(400).json({ error: "Missing campaign data" });
-    }
-
-    const payload = JSON.parse(req.body.data);
-    const { smtpConfig, recipients, template, sendingSpeed } = payload;
-    const staticAttachment = req.file;
-
-    console.log(`Starting campaign for ${recipients.length} recipients using speed profile: ${sendingSpeed || 'balanced'}`);
-    
-    const jobId = Math.random().toString(36).substring(7);
-    jobs.set(jobId, {
-      total: recipients.length,
-      sent: 0,
-      errors: [],
-      status: 'running',
-      pausedUntil: null,
-      lastSentEmail: null
+    res.status(502).json({
+      error: typeof err?.message === 'string' ? err.message : 'Failed to fetch Google Sheet.',
     });
-
-    // Map speed profile to specific delays and connection counts
-    let delayMin = 800;
-    let delayMax = 1200;
-    let maxConnections = 3;
-    let emailsPerBatchLimit = 100;
-    let pauseDuration = 3 * 60 * 1000; // 3 minutes pause between batches
-
-    if (sendingSpeed === 'fast') {
-      // High speed, great for robust business relays or Amazon SES
-      delayMin = 150;
-      delayMax = 350;
-      maxConnections = 5;
-      emailsPerBatchLimit = 200;
-      pauseDuration = 2 * 60 * 1000; // 2 minutes pause
-    } else if (sendingSpeed === 'safety') {
-      // Conservative, slow pacing, best for personal accounts sensitive to spam triggers
-      delayMin = 3000;
-      delayMax = 5000;
-      maxConnections = 1;
-      emailsPerBatchLimit = 50;
-      pauseDuration = 5 * 60 * 1000; // 5 minutes pause
-    } else {
-      // Balanced (default) - ~1s delay, excellent for standard Google Workspace
-      delayMin = 800;
-      delayMax = 1200;
-      maxConnections = 3;
-      emailsPerBatchLimit = 100;
-      pauseDuration = 3 * 60 * 1000; // 3 minutes pause
-    }
-
-    const transporter = nodemailer.createTransport({
-      pool: true, // Enable SMTP pooling to reuse connections! Eliminates connection handshake delay per email!
-      maxConnections: maxConnections,
-      maxMessages: 150,
-      host: smtpConfig.host,
-      port: parseInt(smtpConfig.port),
-      secure: smtpConfig.port === "465",
-      auth: {
-        user: smtpConfig.user,
-        pass: smtpConfig.pass,
-      },
-      family: 4,
-      lookup: (hostname: string, options: any, callback: any) => {
-        dns.lookup(hostname, { family: 4 }, callback);
-      },
-      connectionTimeout: 45000,
-      greetingTimeout: 45000,
-      socketTimeout: 60000,
-    } as any);
-
-    // Background sending process with high performance parallel workers
-    (async () => {
-      console.log(`Job ${jobId} started in background`);
-      const job = jobs.get(jobId)!;
-      
-      const activeSpeed = sendingSpeed || 'balanced';
-      let concurrency = 3;
-      if (activeSpeed === 'fast') {
-        concurrency = 6; // Robust concurrent processing with pooled connections
-      } else if (activeSpeed === 'safety') {
-        concurrency = 1; // Strict serial dispatching
-      }
-      
-      let nextIndex = 0;
-      let batchSentCount = 0;
-      let isPaused = false;
-      let pausePromise: Promise<void> | null = null;
-      let resolvePause: (() => void) | null = null;
-
-      const runWorker = async (workerId: number) => {
-        console.log(`Job ${jobId}: Worker ${workerId} worker-thread launched.`);
-        while (true) {
-          // Check if job was stopped or removed
-          const currentJob = jobs.get(jobId);
-          if (!currentJob || currentJob.status === 'stopped' || currentJob.status === 'completed' || currentJob.status === 'failed') {
-            break;
-          }
-
-          // If Campaign is currently in a batch-wise cool down pause, wait
-          if (isPaused && pausePromise) {
-            await pausePromise;
-            continue; // Re-evaluate stop check and next indices after wakeup
-          }
-
-          // Grab next index sequentially
-          if (nextIndex >= recipients.length) {
-            break;
-          }
-          const index = nextIndex++;
-          const recipient = recipients[index];
-
-          try {
-            const body = template.body.replace(/{{Name}}/g, recipient.name);
-            let emailAttachments: any[] = [];
-            
-            // Download Google Drive attachment dynamically if present
-            if (recipient.attachment) {
-              const fileId = extractFileId(recipient.attachment);
-              if (fileId) {
-                console.log(`Job ${jobId} (Worker ${workerId}): Fetching Google Drive file ID: ${fileId} for ${recipient.name}`);
-                const fileData = await fetchGoogleDriveFile(fileId);
-                if (fileData) {
-                  let filename = fileData.filename;
-                  if (!filename || filename.toLowerCase() === 'uc' || filename.trim() === '') {
-                    const sanitizedName = recipient.name.replace(/[^a-zA-Z0-9\s-]/g, "").replace(/\s+/g, "_");
-                    filename = `Form10BE_${sanitizedName}.pdf`;
-                  }
-
-                  emailAttachments.push({
-                    filename,
-                    content: fileData.buffer,
-                    contentType: fileData.contentType
-                  });
-                  console.log(`Job ${jobId} (Worker ${workerId}): Dynamic PDF attachment added. Name: ${filename}`);
-                } else {
-                  throw new Error(`Could not access or download Google Drive attachment link.`);
-                }
-              }
-            }
-
-            // If a static workspace file was also attached to the core template
-            if (staticAttachment) {
-              emailAttachments.push({
-                filename: staticAttachment.originalname,
-                content: staticAttachment.buffer
-              });
-            }
-            
-            await transporter.sendMail({
-              from: `"${template.fromName}" <${smtpConfig.user}>`,
-              to: recipient.email,
-              replyTo: template.replyTo,
-              subject: template.subject,
-              text: body.replace(/<[^>]*>?/gm, ''), // Plain text fallback
-              html: body,
-              attachments: emailAttachments
-            });
-            
-            const freshJob = jobs.get(jobId);
-            if (freshJob) {
-              freshJob.sent++;
-              batchSentCount++;
-              freshJob.lastSentEmail = recipient.email;
-              jobs.set(jobId, { ...freshJob });
-              console.log(`Job ${jobId} (Worker ${workerId}): Sent to ${recipient.email} (${freshJob.sent}/${freshJob.total})`);
-            }
-          } catch (err: any) {
-            console.error(`Job ${jobId} (Worker ${workerId}): Error sending to ${recipient.email}:`, err.message);
-            const freshJob = jobs.get(jobId);
-            if (freshJob) {
-              freshJob.errors.push({ email: recipient.email, error: err.message });
-              jobs.set(jobId, { ...freshJob });
-            }
-          }
-
-          // Check if we reached the batch limit and must trigger a global cooldown pause
-          if (batchSentCount >= emailsPerBatchLimit && !isPaused && nextIndex < recipients.length) {
-            isPaused = true;
-            pausePromise = new Promise<void>((resolve) => {
-              resolvePause = resolve;
-            });
-            const freshJob = jobs.get(jobId);
-            if (freshJob) {
-              freshJob.pausedUntil = Date.now() + pauseDuration;
-              jobs.set(jobId, { ...freshJob });
-            }
-            console.log(`Job ${jobId}: ${emailsPerBatchLimit} emails reached. Pausing progress for ${pauseDuration / 60000} minutes...`);
-            
-            setTimeout(() => {
-              isPaused = false;
-              const freshJob = jobs.get(jobId);
-              if (freshJob) {
-                freshJob.pausedUntil = null;
-                batchSentCount = 0;
-                jobs.set(jobId, { ...freshJob });
-              }
-              if (resolvePause) {
-                resolvePause();
-                resolvePause = null;
-                pausePromise = null;
-              }
-              console.log(`Job ${jobId}: Resuming campaign operations after batch sleep duration.`);
-            }, pauseDuration);
-          }
-
-          // Adaptive jitter delay between worker dispatches to prevent anti-spam triggerings
-          const delay = delayMin + Math.random() * (delayMax - delayMin);
-          await new Promise(resolve => setTimeout(resolve, delay));
-        }
-        console.log(`Job ${jobId}: Worker ${workerId} finished.`);
-      };
-
-      // Create and launch the worker threads simultaneously
-      const workerPromises = [];
-      for (let w = 0; w < concurrency; w++) {
-        workerPromises.push(runWorker(w));
-      }
-      await Promise.all(workerPromises);
-
-      console.log(`Job ${jobId} finished background execution`);
-      const finalJob = jobs.get(jobId);
-      if (finalJob && finalJob.status === 'running') {
-        finalJob.status = 'completed';
-        jobs.set(jobId, { ...finalJob });
-      }
-    })();
-
-    res.json({ jobId });
-  } catch (error: any) {
-    console.error("Critical error in /api/send-emails:", error);
-    res.status(500).json({ error: error.message || "Internal server error" });
-  }
-});
-
-// Status endpoint
-app.get("/api/job-status/:id", (req, res) => {
-  const job = jobs.get(req.params.id);
-  if (!job) return res.status(404).json({ error: "Job not found" });
-  res.json(job);
-});
-
-// Test connection endpoint
-app.post("/api/test-connection", async (req, res) => {
-  const { smtpConfig } = req.body;
-  
-  const transporter = nodemailer.createTransport({
-    host: smtpConfig.host,
-    port: parseInt(smtpConfig.port),
-    secure: smtpConfig.port === "465",
-    auth: {
-      user: smtpConfig.user,
-      pass: smtpConfig.pass,
-    },
-    family: 4,
-    lookup: (hostname: string, options: any, callback: any) => {
-      dns.lookup(hostname, { family: 4 }, callback);
-    },
-    connectionTimeout: 45000,
-    greetingTimeout: 45000,
-    socketTimeout: 60000,
-  } as any);
-
-  try {
-    await transporter.verify();
-    console.log("SMTP Connection verified for:", smtpConfig.user);
-    res.json({ success: true });
-  } catch (err: any) {
-    console.error("SMTP Connection failed:", err.message);
-    res.status(401).json({ success: false, error: err.message });
   }
 });
 
 async function startServer() {
-  const isProd = process.env.NODE_ENV === "production" || process.env.RENDER === "true";
-  
+  const isProd = process.env.NODE_ENV === 'production';
+
   if (!isProd) {
-    console.log("Starting in DEVELOPMENT mode");
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: "spa",
+      appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    console.log("Starting in PRODUCTION mode");
     const distPath = path.join(process.cwd(), 'dist');
-    
-    if (!fs.existsSync(distPath)) {
-      console.warn("WARNING: 'dist' folder not found! Build might have failed.");
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
     }
-
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
   });
 }
 
 startServer();
-

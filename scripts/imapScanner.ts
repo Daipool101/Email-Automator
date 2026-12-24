@@ -1,0 +1,230 @@
+import { ImapFlow } from 'imapflow';
+import { simpleParser } from 'mailparser';
+import {
+  ALLOWED_IMAP_PORTS,
+  isValidEmail,
+  resolveAndValidateMailHost,
+  stripHtmlTags,
+  validatePort,
+} from '../server/mailSecurity.ts';
+import { categorizeBounceReason, extractBouncedEmails } from '../src/services/bounceScanner.ts';
+
+export interface DetectedBounce {
+  email: string;
+  category: string;
+  reason: string;
+  detectedAt: string;
+}
+
+export interface DetectedOptOut {
+  email: string;
+  subject: string;
+  detectedAt: string;
+}
+
+export interface MailboxScanResult {
+  bounces: DetectedBounce[];
+  optOuts: DetectedOptOut[];
+  scannedMessages: number;
+}
+
+/**
+ * Strips quoted original emails and our own outreach footer so the word "stop"
+ * inside `Reply "stop" to opt out` never triggers a false opt-out on positive replies.
+ */
+export function stripQuotedReplyText(rawText: string): string {
+  const normalized = rawText.replace(/\r\n/g, '\n');
+
+  // Truncate at common reply dividers
+  const dividerPatterns = [
+    /^on\s+.+wrote:\s*$/im,
+    /^-{2,}\s*original message\s*-{2,}/im,
+    /^_{4,}/m,
+    /^from:\s+.+\n(?:sent|date):/im,
+    /p\.s\.\s*we're here to help,\s*not flood your inbox/i,
+    /reply\s*["']?stop["']?\s*to\s*opt\s*out/i,
+  ];
+
+  let cut = normalized;
+  for (const pat of dividerPatterns) {
+    const match = pat.exec(cut);
+    if (match && match.index !== undefined) {
+      cut = cut.slice(0, match.index);
+    }
+  }
+
+  // Drop quoted '>' lines
+  const lines = cut
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('>'))
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return lines.join('\n').trim();
+}
+
+const OPT_OUT_PATTERNS = [
+  /^stop[\s.!,]*$/i,
+  /\bplease\s+stop\b/i,
+  /\bstop\s+(emailing|sending|mailing|contacting|this|messages?)\b/i,
+  /\bunsubscribe\b/i,
+  /\bopt[\s-]*out\b/i,
+  /\bremove\s+me\b/i,
+  /\bdo\s+not\s+(email|mail|contact)\b/i,
+  /\btake\s+me\s+off\b/i,
+  /\bno\s+more\s+emails?\b/i,
+];
+
+export function isOptOutReply(subject: string, rawBody: string): boolean {
+  const cleanBody = stripQuotedReplyText(rawBody);
+  const cleanSubject = subject.replace(/^(re|fwd?):\s*/i, '').trim();
+
+  if (/^(stop|unsubscribe|opt[\s-]*out)[\s.!,]*$/i.test(cleanSubject)) {
+    return true;
+  }
+
+  // Only inspect short direct replies (avoid false positives in long forwarded threads)
+  if (!cleanBody) return false;
+  const checkSlice = cleanBody.slice(0, 600);
+  return OPT_OUT_PATTERNS.some((pat) => pat.test(checkSlice));
+}
+
+export function isBounceMessage(fromAddress: string, subject: string): boolean {
+  return /mailer-daemon|postmaster|delivery\s+status|undeliverable|returned\s+mail|mail\s+delivery\s+failed|bounce/i.test(
+    `${fromAddress} ${subject}`
+  );
+}
+
+export async function scanMailboxForSuppressions(config: {
+  host: string;
+  port: number;
+  user: string;
+  pass: string;
+  daysBack?: number;
+  maxMessages?: number;
+}): Promise<MailboxScanResult> {
+  if (!isValidEmail(config.user)) {
+    throw new Error('IMAP_USER must be a valid email address.');
+  }
+  if (!config.pass) {
+    throw new Error('IMAP_PASS is required for IMAP scanning.');
+  }
+  const port = validatePort(config.port, ALLOWED_IMAP_PORTS, 'IMAP');
+  const validatedHost = await resolveAndValidateMailHost(config.host);
+
+  const daysBack = Math.min(90, Math.max(1, Number(config.daysBack) || 14));
+  const maxMessages = Math.min(1000, Math.max(20, Number(config.maxMessages) || 400));
+  const sinceDate = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000);
+
+  const client = new ImapFlow({
+    host: validatedHost.address,
+    port,
+    secure: true,
+    auth: {
+      user: config.user.trim(),
+      pass: config.pass,
+    },
+    tls: {
+      servername: validatedHost.hostname,
+      rejectUnauthorized: true,
+    },
+    logger: false,
+    socketTimeout: 35000,
+  });
+
+  const bounceMap = new Map<string, DetectedBounce>();
+  const optOutMap = new Map<string, DetectedOptOut>();
+  let scannedMessages = 0;
+
+  try {
+    await client.connect();
+    const lock = await client.getMailboxLock('INBOX');
+    try {
+      const uids = await client.search({ since: sinceDate });
+      if (uids && uids.length > 0) {
+        const recent = uids.slice(-maxMessages).reverse();
+        for await (const msg of client.fetch(recent, {
+          uid: true,
+          envelope: true,
+          source: true,
+        })) {
+          scannedMessages++;
+          const fromAddr = (msg.envelope?.from?.[0]?.address || '').trim().toLowerCase();
+          const subject = msg.envelope?.subject || '';
+          const detectedAt =
+            msg.envelope?.date instanceof Date
+              ? msg.envelope.date.toISOString()
+              : msg.envelope?.date
+              ? String(msg.envelope.date)
+              : new Date().toISOString();
+
+          if (!msg.source) continue;
+          let textBody = '';
+          try {
+            const parsed = await simpleParser(msg.source);
+            textBody = `${parsed.text || ''}\n${
+              typeof parsed.html === 'string' ? stripHtmlTags(parsed.html) : ''
+            }`.slice(0, 12000);
+          } catch {
+            textBody = msg.source.toString('utf8').slice(0, 12000);
+          }
+
+          if (isBounceMessage(fromAddr, subject)) {
+            const combined = `${subject}\n${textBody}`;
+            const emails = extractBouncedEmails(combined, config.user);
+            const category = categorizeBounceReason(combined);
+            const reasonLine =
+              textBody
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .find((l) => /550|552|554|450|451|452|not found|unknown|full|blocked|rejected/i.test(l)) ||
+              subject ||
+              category;
+
+            for (const email of emails) {
+              if (!bounceMap.has(email)) {
+                bounceMap.set(email, {
+                  email,
+                  category,
+                  reason: reasonLine.slice(0, 180),
+                  detectedAt,
+                });
+              }
+            }
+            continue;
+          }
+
+          if (
+            fromAddr &&
+            fromAddr !== config.user.trim().toLowerCase() &&
+            isOptOutReply(subject, textBody)
+          ) {
+            if (!optOutMap.has(fromAddr)) {
+              optOutMap.set(fromAddr, {
+                email: fromAddr,
+                subject: subject.slice(0, 160),
+                detectedAt,
+              });
+            }
+          }
+        }
+      }
+    } finally {
+      lock.release();
+    }
+    await client.logout();
+  } catch (err) {
+    try {
+      client.close();
+    } catch {
+      // ignore close error
+    }
+    throw err;
+  }
+
+  return {
+    bounces: Array.from(bounceMap.values()),
+    optOuts: Array.from(optOutMap.values()),
+    scannedMessages,
+  };
+}

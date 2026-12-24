@@ -1,0 +1,132 @@
+name: Daily Email Outreach Automation
+
+on:
+  # Runs every day at 10:30 UTC = 4:00 PM IST (Asia/Kolkata = UTC+5:30)
+  schedule:
+    - cron: '30 10 * * *'
+
+  # Allows manual test runs from GitHub -> Actions -> Run workflow
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (true = simulate only, send 0 real emails)'
+        required: true
+        type: boolean
+        default: true
+      daily_limit:
+        description: 'Optional override for how many emails to send this run (leave blank to use DAILY_LIMIT variable)'
+        required: false
+        type: string
+        default: ''
+      skip_imap:
+        description: 'Skip IMAP bounce/opt-out scan for this run'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Never allow two outreach runs to overlap and risk duplicate sends
+concurrency:
+  group: daily-email-campaign
+  cancel-in-progress: false
+
+jobs:
+  send-daily-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run daily email automation
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          AUDIT_TO_EMAIL: ${{ secrets.AUDIT_TO_EMAIL }}
+          GOOGLE_SHEET_URL: ${{ secrets.GOOGLE_SHEET_URL }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          IMAP_HOST: ${{ secrets.IMAP_HOST }}
+          IMAP_PORT: ${{ secrets.IMAP_PORT }}
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_PASS: ${{ secrets.IMAP_PASS }}
+          FROM_NAME: ${{ vars.FROM_NAME }}
+          REPLY_TO: ${{ vars.REPLY_TO }}
+          GOOGLE_SHEET_TAB: ${{ vars.GOOGLE_SHEET_TAB }}
+          IMAP_DAYS_BACK: ${{ vars.IMAP_DAYS_BACK }}
+          MIN_DELAY_MS: ${{ vars.MIN_DELAY_MS }}
+          MAX_DELAY_MS: ${{ vars.MAX_DELAY_MS }}
+          BATCH_PAUSE_EVERY: ${{ vars.BATCH_PAUSE_EVERY }}
+          BATCH_PAUSE_MS: ${{ vars.BATCH_PAUSE_MS }}
+          MAX_FAILURE_STREAK: ${{ vars.MAX_FAILURE_STREAK }}
+          MAX_RETRY_ATTEMPTS: ${{ vars.MAX_RETRY_ATTEMPTS }}
+          VAR_DAILY_LIMIT: ${{ vars.DAILY_LIMIT }}
+          WEEK1_DAILY_LIMIT: ${{ vars.WEEK1_DAILY_LIMIT || '300' }}
+          AFTER_WEEK1_DAILY_LIMIT: ${{ vars.AFTER_WEEK1_DAILY_LIMIT || '490' }}
+          WARMUP_DAYS: ${{ vars.WARMUP_DAYS || '7' }}
+          CAMPAIGN_START_DATE_IST: ${{ vars.CAMPAIGN_START_DATE_IST }}
+          VAR_DRY_RUN: ${{ vars.DRY_RUN }}
+          VAR_IMAP_ENABLED: ${{ vars.IMAP_ENABLED }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_DAILY_LIMIT: ${{ inputs.daily_limit }}
+          INPUT_SKIP_IMAP: ${{ inputs.skip_imap }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            export DRY_RUN="$INPUT_DRY_RUN"
+            if [ -n "$INPUT_DAILY_LIMIT" ]; then
+              export DAILY_LIMIT="$INPUT_DAILY_LIMIT"
+            else
+              export DAILY_LIMIT="$VAR_DAILY_LIMIT"
+            fi
+            if [ "$INPUT_SKIP_IMAP" = "true" ]; then
+              export IMAP_ENABLED="false"
+            else
+              export IMAP_ENABLED="${VAR_IMAP_ENABLED:-true}"
+            fi
+          else
+            export DRY_RUN="${VAR_DRY_RUN:-false}"
+            export DAILY_LIMIT="$VAR_DAILY_LIMIT"
+            export IMAP_ENABLED="${VAR_IMAP_ENABLED:-true}"
+          fi
+          npx tsx scripts/daily-runner.ts
+
+      - name: Save updated sent/bounce state back to GitHub
+        if: always()
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          VAR_DRY_RUN: ${{ vars.DRY_RUN }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_DRY_RUN" = "true" ]; then
+            echo "Dry run complete — skipping state commit."
+            exit 0
+          fi
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ "$VAR_DRY_RUN" = "true" ]; then
+            echo "Scheduled dry run complete — skipping state commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add automation/state.json automation/audit-log.csv
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(automation): update daily outreach state [skip ci]"
+          git push

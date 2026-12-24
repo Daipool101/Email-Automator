@@ -1,1061 +1,1483 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Mail, 
-  Send, 
-  Settings, 
-  FileText, 
-  Users, 
-  CheckCircle2, 
-  XCircle, 
-  Loader2, 
+import React, { useEffect, useRef, useState } from 'react';
+import {
   AlertCircle,
-  HelpCircle,
+  CheckCircle2,
+  Code2,
+  Eye,
+  EyeOff,
+  FileSpreadsheet,
+  Loader2,
+  Mail,
+  PauseCircle,
+  Play,
+  Send,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  Type,
   Upload,
-  Trash2,
-  ChevronRight,
-  Monitor
+  Users,
+  X,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import Papa from 'papaparse';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { AnimatePresence, motion } from 'motion/react';
+import { BounceCleaner } from './components/BounceCleaner';
+import {
+  type AbTestMode,
+  type EmailVariant,
+  renderTemplateVariables,
+  selectAbVariant,
+  sendGmailMessage,
+  textToSimpleHtml,
+} from './services/gmailSender';
+import {
+  fetchGoogleSheetWithToken,
+  fetchPublicGoogleSheet,
+  parseCsvRecipients,
+  type Recipient,
+} from './services/sheetsReader';
+import {
+  fetchMailDefaults,
+  HOSTINGER_PRESET,
+  type MailDefaultsInfo,
+  sendSmtpMessage,
+  type SmtpConfig,
+  verifySmtpConnection,
+} from './services/smtpClient';
+import {
+  FROZEN_HTML_BODY,
+  FROZEN_PLAIN_TEXT,
+  FROZEN_SUBJECT_TEMPLATE,
+  renderSubjectLine,
+} from '../scripts/template.ts';
 
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+type SenderProvider = 'smtp' | 'google';
+type TabId = 'template' | 'setup' | 'run' | 'cleaner';
 
-interface Recipient {
-  name: string;
-  email: string;
-  attachment?: string;
-  company?: string;
-}
-
-interface JobStatus {
+interface CampaignStatus {
   total: number;
   sent: number;
+  variantASent: number;
+  variantBSent: number;
   errors: Array<{ email: string; error: string }>;
-  status: 'running' | 'completed' | 'failed' | 'stopped';
+  status: 'idle' | 'running' | 'completed' | 'failed' | 'stopped';
   pausedUntil: number | null;
   lastSentEmail: string | null;
+  currentRowIndex?: number;
+  stopReason?: string;
 }
 
+const DEFAULT_HTML_BODY = FROZEN_HTML_BODY;
+const DEFAULT_PLAIN_TEXT = FROZEN_PLAIN_TEXT;
+
+const DEFAULT_VARIANT_B_BODY = `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0; color: #1e293b; line-height: 1.6; font-size: 15px;">
+  <p style="margin: 0 0 14px 0;">Hi {{Name}},</p>
+  <p style="margin: 0 0 14px 0;">Just checking in with a brief note. Let me know if you have a few minutes to connect this week.</p>
+  <p style="margin: 0;">Cheers,<br /><strong>Team GetShortlisted</strong></p>
+</div>`;
+
 export default function App() {
-  const [smtp, setSmtp] = useState({
-    host: 'smtp.gmail.com',
-    port: '465',
-    user: 'give@cuddlesfoundation.com',
+  // Active sender provider (defaults to Hostinger / Custom SMTP)
+  const [senderProvider, setSenderProvider] = useState<SenderProvider>('smtp');
+
+  // Optional Google Workspace token (kept strictly in memory)
+  const [googleAccessToken, setGoogleAccessToken] = useState<string>('');
+  const [googleAccountEmail, setGoogleAccountEmail] = useState<string>('');
+
+  // Hostinger / Custom SMTP & IMAP state (password kept strictly in memory)
+  const [mailDefaults, setMailDefaults] = useState<MailDefaultsInfo | null>(null);
+  const [useServerSmtpEnv, setUseServerSmtpEnv] = useState<boolean>(false);
+  const [smtpConfig, setSmtpConfig] = useState<SmtpConfig>({
+    host: HOSTINGER_PRESET.smtpHost,
+    port: HOSTINGER_PRESET.smtpPort,
+    secure: HOSTINGER_PRESET.smtpSecure,
+    user: '',
     pass: '',
   });
+  const [imapHost, setImapHost] = useState<string>(HOSTINGER_PRESET.imapHost);
+  const [imapPort, setImapPort] = useState<number>(HOSTINGER_PRESET.imapPort);
+  const [showSmtpPassword, setShowSmtpPassword] = useState<boolean>(false);
+  const [isVerifyingSmtp, setIsVerifyingSmtp] = useState<boolean>(false);
+  const [smtpVerifiedAccount, setSmtpVerifiedAccount] = useState<string | null>(null);
 
-  const [template, setTemplate] = useState({
-    subject: 'Your Form 10BE - Cuddles Foundation (FY 2025-26)',
-    fromName: 'Cuddles Foundation',
-    replyTo: 'fundraising@cuddlesfoundation.com',
-    body: `<p>Dear {{Name}},</p>
-
-<p>Thank you very much for your support! Your contribution plays a crucial role in helping us provide the necessary resources and care to children battling cancer.</p>
-
-<p>I am pleased to enclose <strong>Form 10BE</strong>, which details your donation for the financial year <strong>2025–26</strong>.</p>
-
-<p>Thank you once again for your support and trust in our work.</p>
-
-<p>If you have any questions or need further assistance, please do not hesitate to reach out.</p>
-
-<div style="margin-top: 24px; font-family: 'Helvetica', 'Arial', sans-serif;">
-  <p style="margin: 0; color: #999999;">__</p>
-  <p style="margin: 4px 0 8px 0; color: #FF9F00; font-size: 14px;">Kind Regards</p>
-  <p style="margin: 0; font-weight: bold; color: #333333; font-size: 16px;">Team Cuddles</p>
-  <br/>
-  <p style="margin: 0; font-weight: bold; color: #333333; font-size: 15px;">Cuddles Foundation</p>
-  <p style="margin: 0; color: #888888; font-style: italic; font-size: 13px;">Winner of National Award for Child Welfare</p>
-  <p style="margin: 0; color: #888888; font-style: italic; font-size: 13px;">(Presidential Award 2015–16)</p>
-  <p style="margin: 4px 0 0 0;"><a href="https://www.cuddlesfoundation.org" style="color: #FF9F00; text-decoration: none; font-size: 13px;">cuddlesfoundation.org</a></p>
-</div>`,
+  // Template & sender metadata
+  const [fromName, setFromName] = useState<string>('');
+  const [replyTo, setReplyTo] = useState<string>('');
+  const [abMode, setAbMode] = useState<AbTestMode>('single');
+  const [editingVariant, setEditingVariant] = useState<'A' | 'B'>('A');
+  const [variantA, setVariantA] = useState<EmailVariant>({
+    subject: FROZEN_SUBJECT_TEMPLATE,
+    body: DEFAULT_HTML_BODY,
+  });
+  const [variantB, setVariantB] = useState<EmailVariant>({
+    subject: 'Following up, {{Name}}',
+    body: DEFAULT_VARIANT_B_BODY,
   });
 
+  const [composeMode, setComposeMode] = useState<'preview' | 'text' | 'html'>('preview');
+  const [plainTextDraft, setPlainTextDraft] = useState<string>(DEFAULT_PLAIN_TEXT);
+  const [testEmailAddress, setTestEmailAddress] = useState<string>('');
+  const [testVariant, setTestVariant] = useState<'A' | 'B'>('A');
+  const [isSendingTestEmail, setIsSendingTestEmail] = useState<boolean>(false);
+
+  // Recipients & campaign controls
   const [recipients, setRecipients] = useState<Recipient[]>([]);
-  const [sheetMapping, setSheetMapping] = useState<{
-    nameColumn: string;
-    emailColumn: string;
-    attachmentColumn: string;
-  } | null>(null);
+  const [sheetColumns, setSheetColumns] = useState<string[]>(['Name', 'Email']);
   const [sheetUrl, setSheetUrl] = useState<string>('');
   const [isFetchingSheet, setIsFetchingSheet] = useState<boolean>(false);
+  const [sheetTitle, setSheetTitle] = useState<string>('');
   const [batchStart, setBatchStart] = useState<number>(1);
-  const [batchLimit, setBatchLimit] = useState<number>(1500);
-  const [sendingSpeed, setSendingSpeed] = useState<'balanced' | 'fast' | 'safety'>('balanced');
-  const [attachment, setAttachment] = useState<File | null>(null);
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [status, setStatus] = useState<JobStatus | null>(null);
-  const [activeTab, setActiveTab] = useState<'setup' | 'template' | 'run'>('setup');
-  const [isSending, setIsSending] = useState(false);
-  const [isTestingSmtp, setIsTestingSmtp] = useState(false);
-  const [smtpTestResult, setSmtpTestResult] = useState<{ success: boolean; error?: string } | null>(null);
-  const [timeLeft, setTimeLeft] = useState<string | null>(null);
+  const [batchLimit, setBatchLimit] = useState<number>(500);
+  const [pacingSpeed, setPacingSpeed] = useState<'smart' | 'gentle'>('smart');
 
-  // Custom notification & confirmation overlays
+  // Navigation & live run status
+  const [activeTab, setActiveTab] = useState<TabId>('template');
+  const [status, setStatus] = useState<CampaignStatus>({
+    total: 0,
+    sent: 0,
+    variantASent: 0,
+    variantBSent: 0,
+    errors: [],
+    status: 'idle',
+    pausedUntil: null,
+    lastSentEmail: null,
+  });
+  const [timeLeft, setTimeLeft] = useState<string | null>(null);
+  const stopRequestedRef = useRef<boolean>(false);
+  const csvFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Notifications & confirmation modal
   const [alertState, setAlertState] = useState<{
     message: string;
     type: 'success' | 'error' | 'info';
   } | null>(null);
-
   const [confirmState, setConfirmState] = useState<{
+    title: string;
     message: string;
     onConfirm: () => void;
   } | null>(null);
 
   const customAlert = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
     setAlertState({ message, type });
+    setTimeout(() => {
+      setAlertState((prev) => (prev?.message === message ? null : prev));
+    }, 6000);
   };
 
   useEffect(() => {
-    if (alertState) {
-      const timer = setTimeout(() => {
-        setAlertState(null);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [alertState]);
-
-  // Countdown timer for batch pauses
-  useEffect(() => {
-    let timer: number;
-    if (status?.pausedUntil) {
-      timer = window.setInterval(() => {
-        const diff = status.pausedUntil! - Date.now();
-        if (diff <= 0) {
-          setTimeLeft(null);
-          clearInterval(timer);
-        } else {
-          const mins = Math.floor(diff / 60000);
-          const secs = Math.floor((diff % 60000) / 1000);
-          setTimeLeft(`${mins}:${secs < 10 ? '0' : ''}${secs}`);
+    fetchMailDefaults()
+      .then((defaults) => {
+        setMailDefaults(defaults);
+        if (defaults.hasServerSmtp) {
+          setUseServerSmtpEnv(true);
         }
-      }, 1000);
-    } else {
-      setTimeLeft(null);
-    }
-    return () => clearInterval(timer);
-  }, [status?.pausedUntil]);
-
-  // Load jobId from localStorage on mount
-  useEffect(() => {
-    const savedJobId = localStorage.getItem('cuddles_last_job_id');
-    if (savedJobId) {
-      setJobId(savedJobId);
-      setIsSending(true);
-      setActiveTab('run');
-    }
+      })
+      .catch(() => {
+        // optional server defaults unavailable
+      });
   }, []);
 
-  // Poll for job status
   useEffect(() => {
-    let interval: number;
-    if (jobId && isSending) {
-      interval = window.setInterval(async () => {
-        try {
-          const res = await fetch(`/api/job-status/${jobId}`);
-          if (res.status === 404) {
-            setIsSending(false);
-            setJobId(null);
-            localStorage.removeItem('cuddles_last_job_id');
-            clearInterval(interval);
-            return;
-          }
-          const data = await res.json();
-          setStatus(data);
-          if (data.status === 'completed' || data.status === 'failed') {
-            setIsSending(false);
-            clearInterval(interval);
-          }
-        } catch (err) {
-          console.error("Polling error:", err);
-        }
-      }, 2000);
+    if (!status.pausedUntil) {
+      setTimeLeft(null);
+      return;
     }
-    return () => clearInterval(interval);
-  }, [jobId, isSending]);
+    const tick = () => {
+      const remaining = Math.max(0, status.pausedUntil! - Date.now());
+      if (remaining <= 0) {
+        setTimeLeft(null);
+        return;
+      }
+      const mins = Math.floor(remaining / 60000);
+      const secs = Math.floor((remaining % 60000) / 1000);
+      setTimeLeft(`${mins}:${String(secs).padStart(2, '0')}`);
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [status.pausedUntil]);
 
-  const fetchGoogleSheet = async () => {
-    if (!sheetUrl) return customAlert("Please enter your Google Sheet URL First.", 'error');
+  const activeVariant = editingVariant === 'A' ? variantA : variantB;
+  const setActiveVariant = (next: EmailVariant) => {
+    if (editingVariant === 'A') setVariantA(next);
+    else setVariantB(next);
+  };
+
+  const activeSenderEmail =
+    senderProvider === 'google'
+      ? googleAccountEmail.trim()
+      : useServerSmtpEnv && mailDefaults?.hasServerSmtp
+      ? mailDefaults.smtpUser
+      : smtpConfig.user.trim();
+
+  const resolvedSenderName = fromName.trim();
+  const resolvedReplyTo = replyTo.trim() || undefined;
+
+  const activeSenderReady =
+    senderProvider === 'google'
+      ? Boolean(googleAccessToken.trim() && googleAccountEmail.trim())
+      : Boolean(
+          (useServerSmtpEnv && mailDefaults?.hasServerSmtp) ||
+            (smtpConfig.host.trim() && smtpConfig.user.trim() && smtpConfig.pass)
+        );
+
+  const buildVariablesForRecipient = (recipient?: Recipient): Record<string, string | undefined> => ({
+    ...(recipient?.fields || {}),
+    Name: recipient?.name,
+    Email: recipient?.email,
+    Sender: resolvedSenderName || activeSenderEmail || '',
+  });
+
+  const handleApplyHostingerPreset = () => {
+    setUseServerSmtpEnv(false);
+    setSmtpConfig((prev) => ({
+      ...prev,
+      host: HOSTINGER_PRESET.smtpHost,
+      port: HOSTINGER_PRESET.smtpPort,
+      secure: HOSTINGER_PRESET.smtpSecure,
+    }));
+    setImapHost(HOSTINGER_PRESET.imapHost);
+    setImapPort(HOSTINGER_PRESET.imapPort);
+    setSmtpVerifiedAccount(null);
+    customAlert('Hostinger SMTP (465 SSL) and IMAP (993 SSL) settings filled in.', 'info');
+  };
+
+  const handleVerifySmtp = async () => {
+    setIsVerifyingSmtp(true);
+    try {
+      const res = await verifySmtpConnection(
+        smtpConfig,
+        useServerSmtpEnv && Boolean(mailDefaults?.hasServerSmtp)
+      );
+      setSmtpVerifiedAccount(res.account);
+      customAlert(`Connected successfully to ${res.host}:${res.port} as ${res.account}.`, 'success');
+    } catch (err: any) {
+      setSmtpVerifiedAccount(null);
+      customAlert(err?.message || 'SMTP verification failed.', 'error');
+    } finally {
+      setIsVerifyingSmtp(false);
+    }
+  };
+
+  const handleCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const parsed = parseCsvRecipients(text);
+      setRecipients(parsed.recipients);
+      setSheetColumns(parsed.columns);
+      setSheetTitle(file.name);
+      setBatchStart(1);
+      customAlert(
+        `Loaded ${parsed.recipients.length} unique recipient(s) from ${file.name}.`,
+        'success'
+      );
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleFetchSheet = async () => {
+    if (!sheetUrl.trim()) {
+      customAlert('Paste a Google Sheet URL first.', 'info');
+      return;
+    }
     setIsFetchingSheet(true);
     try {
-      const res = await fetch('/api/fetch-sheet', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ url: sheetUrl })
-      });
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ error: "Server error" }));
-        throw new Error(errorData.error || `Error ${res.status}`);
-      }
-      const data = await res.json();
-      setRecipients(data.recipients || []);
-      if (data.mapping) {
-        setSheetMapping(data.mapping);
-      }
-      if (data.recipients && data.recipients.length > 0) {
-        customAlert(`Successfully imported ${data.recipients.length} donors from Google Sheet!`, 'success');
-      } else {
-        customAlert("We couldn't parse any donors from this Google Sheet. Please check that columns contain 'Name' and 'Email' headers.", 'error');
-      }
+      const parsed =
+        senderProvider === 'google' && googleAccessToken.trim()
+          ? await fetchGoogleSheetWithToken(googleAccessToken.trim(), sheetUrl.trim())
+          : await fetchPublicGoogleSheet(sheetUrl.trim());
+      setRecipients(parsed.recipients);
+      setSheetColumns(parsed.columns);
+      setSheetTitle(parsed.title);
+      setBatchStart(1);
+      customAlert(
+        `Loaded ${parsed.recipients.length} unique recipient(s) from ${parsed.title}.`,
+        'success'
+      );
     } catch (err: any) {
-      console.error(err);
-      customAlert(`Failed to fetch Google Sheet: ${err.message}`, 'error');
+      customAlert(err?.message || 'Could not load Google Sheet.', 'error');
     } finally {
       setIsFetchingSheet(false);
     }
   };
 
-  const executeCampaign = async (selectedRecipients: Recipient[]) => {
-    setIsSending(true);
-    setStatus(null);
+  const handleInsertPlaceholder = (token: string) => {
+    const snippet = `{{${token}}}`;
+    if (composeMode === 'text') {
+      const nextText = `${plainTextDraft}${
+        plainTextDraft.endsWith(' ') || plainTextDraft.endsWith('\n') ? '' : ' '
+      }${snippet}`;
+      setPlainTextDraft(nextText);
+      setActiveVariant({
+        ...activeVariant,
+        body: textToSimpleHtml(nextText),
+      });
+    } else {
+      setActiveVariant({
+        ...activeVariant,
+        body: `${activeVariant.body}\n${snippet}`,
+      });
+    }
+    customAlert(`Added ${snippet} to your template.`, 'info');
+  };
 
-    const formData = new FormData();
-    formData.append('data', JSON.stringify({
-      smtpConfig: smtp,
-      recipients: selectedRecipients,
-      template,
-      sendingSpeed
-    }));
-    if (attachment) {
-      formData.append('attachment', attachment);
+  const dispatchSingleEmail = async (params: {
+    to: string;
+    subject: string;
+    htmlBody: string;
+  }) => {
+    if (senderProvider === 'google') {
+      if (!googleAccessToken.trim() || !googleAccountEmail.trim()) {
+        throw new Error('Enter your Gmail OAuth access token and email address in Settings.');
+      }
+      await sendGmailMessage(googleAccessToken.trim(), {
+        to: params.to,
+        fromName: resolvedSenderName,
+        fromEmail: googleAccountEmail.trim(),
+        replyTo: resolvedReplyTo,
+        subject: params.subject,
+        htmlBody: params.htmlBody,
+      });
+      return;
     }
 
+    await sendSmtpMessage(
+      smtpConfig,
+      {
+        to: params.to,
+        fromName: resolvedSenderName,
+        replyTo: resolvedReplyTo,
+        subject: params.subject,
+        htmlBody: params.htmlBody,
+      },
+      useServerSmtpEnv && Boolean(mailDefaults?.hasServerSmtp)
+    );
+  };
+
+  const sendTestEmail = async () => {
+    if (!activeSenderReady) {
+      setActiveTab('setup');
+      return customAlert(
+        senderProvider === 'smtp'
+          ? 'Please enter and verify your Hostinger / SMTP credentials in Settings first.'
+          : 'Please configure your Gmail OAuth token in Settings first.',
+        'error'
+      );
+    }
+
+    const target = testEmailAddress.trim() || activeSenderEmail;
+    if (!target) {
+      return customAlert('Enter a destination email address for the test.', 'error');
+    }
+
+    const chosenVariant = abMode === 'ab' && testVariant === 'B' ? variantB : variantA;
+    const sampleRecipient: Recipient = recipients[0] || {
+      email: target,
+      name: undefined,
+    };
+    const vars = buildVariablesForRecipient(sampleRecipient);
+
+    setIsSendingTestEmail(true);
     try {
-      console.log("Sending start campaign request...");
-      const res = await fetch('/api/send-emails', {
-        method: 'POST',
-        body: formData
+      await dispatchSingleEmail({
+        to: target,
+        subject: `[TEST${abMode === 'ab' ? ` Variant ${testVariant}` : ''}] ${renderSubjectLine(
+          chosenVariant.subject,
+          vars
+        )}`,
+        htmlBody: renderTemplateVariables(chosenVariant.body, vars),
       });
-      
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({ error: "Server error" }));
-        console.error("Campaign start failed:", errData);
-        throw new Error(errData.error || `Server responded with ${res.status}`);
-      }
-      
-      const data = await res.json();
-      console.log("Campaign started successfully:", data);
-      
-      if (data.jobId) {
-        setJobId(data.jobId);
-        localStorage.setItem('cuddles_last_job_id', data.jobId);
-        setActiveTab('run');
-      } else {
-        throw new Error("No Job ID received from server");
-      }
+      customAlert(
+        `Test email sent to ${target} via ${senderProvider === 'smtp' ? 'SMTP' : 'Gmail API'}.`,
+        'success'
+      );
     } catch (err: any) {
-      console.error("Start campaign error:", err);
-      customAlert(`Failed to start campaign: ${err.message}`, 'error');
-      setIsSending(false);
+      customAlert(`Test email failed: ${err?.message || 'Unknown error'}`, 'error');
+    } finally {
+      setIsSendingTestEmail(false);
     }
   };
 
-  const startCampaign = async () => {
-    if (!smtp.user) {
-      setActiveTab('setup');
-      return customAlert("Sender email is missing. Please enter your Cuddles sender email in the 'Settings' tab first.", 'error');
+  const executeCampaign = async (selectedRecipients: Recipient[], startRowIndex: number) => {
+    if (!activeSenderReady) {
+      return customAlert('Sender connection is not configured. Check Settings.', 'error');
     }
-    if (!smtp.pass) {
+
+    stopRequestedRef.current = false;
+    setStatus({
+      total: selectedRecipients.length,
+      sent: 0,
+      variantASent: 0,
+      variantBSent: 0,
+      errors: [],
+      status: 'running',
+      pausedUntil: null,
+      lastSentEmail: null,
+      currentRowIndex: startRowIndex,
+    });
+    setActiveTab('run');
+
+    const delayMs = pacingSpeed === 'gentle' ? 4500 : 2500;
+    const batchCycleLimit = 50;
+    const batchPauseDuration = 2 * 60 * 1000;
+
+    let sentCount = 0;
+    let aSent = 0;
+    let bSent = 0;
+    const errorsList: Array<{ email: string; error: string }> = [];
+
+    for (let i = 0; i < selectedRecipients.length; i++) {
+      if (stopRequestedRef.current) {
+        setStatus((prev) => ({
+          ...prev,
+          status: 'stopped',
+          stopReason: `Stopped by user at row #${startRowIndex + i}.`,
+        }));
+        return;
+      }
+
+      const recipient = selectedRecipients[i];
+      const absoluteRow = startRowIndex + i;
+      const { variant, template: activeEmailTemplate } = selectAbVariant(
+        i,
+        abMode,
+        variantA,
+        variantB
+      );
+      const vars = buildVariablesForRecipient(recipient);
+
+      try {
+        await dispatchSingleEmail({
+          to: recipient.email,
+          subject: renderSubjectLine(activeEmailTemplate.subject, vars),
+          htmlBody: renderTemplateVariables(activeEmailTemplate.body, vars),
+        });
+        sentCount++;
+        if (variant === 'B') bSent++;
+        else aSent++;
+        setStatus((prev) => ({
+          ...prev,
+          sent: sentCount,
+          variantASent: aSent,
+          variantBSent: bSent,
+          lastSentEmail: recipient.email,
+          currentRowIndex: absoluteRow + 1,
+        }));
+      } catch (err: any) {
+        const errorMsg = err?.message || 'Delivery failed';
+        errorsList.push({ email: recipient.email, error: errorMsg });
+        const fatal =
+          /quota|rate limit|403|421|535|expired|unauthorized|authentication failed|too many/i.test(
+            errorMsg
+          );
+        if (fatal) {
+          setStatus((prev) => ({
+            ...prev,
+            errors: [...errorsList],
+            status: 'failed',
+            stopReason: `Halted: ${errorMsg} (row #${absoluteRow}, ${recipient.email}).`,
+          }));
+          return;
+        }
+        setStatus((prev) => ({ ...prev, errors: [...errorsList] }));
+      }
+
+      if (sentCount > 0 && sentCount % batchCycleLimit === 0 && i < selectedRecipients.length - 1) {
+        const pausedUntil = Date.now() + batchPauseDuration;
+        setStatus((prev) => ({ ...prev, pausedUntil }));
+        await new Promise((r) => setTimeout(r, batchPauseDuration));
+        setStatus((prev) => ({ ...prev, pausedUntil: null }));
+      } else if (i < selectedRecipients.length - 1) {
+        const jitter = delayMs + Math.random() * 1000;
+        await new Promise((r) => setTimeout(r, jitter));
+      }
+    }
+
+    if (!stopRequestedRef.current) {
+      setStatus((prev) => ({ ...prev, status: 'completed' }));
+    }
+  };
+
+  const promptStartCampaign = () => {
+    if (!activeSenderReady) {
       setActiveTab('setup');
-      return customAlert("SMTP password is missing. Please enter your App Password/Master Password in the 'Settings' tab first.", 'error');
+      return customAlert('Configure your sender credentials in Settings first.', 'error');
     }
     if (recipients.length === 0) {
       setActiveTab('setup');
-      return customAlert("Google Sheet has not been imported. Please connect and fetch your Google Sheet in the 'Settings' tab first.", 'error');
+      return customAlert('Load a CSV file or Google Sheet in Settings first.', 'error');
     }
-    
     const startIndex = Math.max(0, batchStart - 1);
-    const selectedRecipients = recipients.slice(startIndex, startIndex + batchLimit);
-    
-    if (selectedRecipients.length === 0) {
-      return customAlert("No donors found in the specified batch range. Please check your Row Start Index.", 'error');
+    const selected = recipients.slice(startIndex, startIndex + batchLimit);
+    if (selected.length === 0) {
+      return customAlert('No recipients in that row range.', 'error');
     }
 
-    const confirmMsg = `You are about to launch a campaign for ${selectedRecipients.length} donor(s) (Rows ${batchStart} to ${startIndex + selectedRecipients.length}) using the account "${smtp.user}". Would you like to proceed?`;
-    
+    const modeLabel = abMode === 'ab' ? 'A/B Split (50% A / 50% B)' : 'Single Template';
+    const providerLabel =
+      senderProvider === 'smtp'
+        ? `SMTP (${useServerSmtpEnv && mailDefaults?.hasServerSmtp ? mailDefaults.smtpHost : smtpConfig.host})`
+        : 'Gmail REST API';
+
     setConfirmState({
-      message: confirmMsg,
+      title: 'Confirm Campaign Launch',
+      message: `Send ${selected.length} email(s) (rows ${batchStart}–${
+        startIndex + selected.length
+      }) from ${activeSenderEmail} via ${providerLabel} using ${modeLabel}?`,
       onConfirm: () => {
         setConfirmState(null);
-        executeCampaign(selectedRecipients);
-      }
+        executeCampaign(selected, batchStart);
+      },
     });
   };
 
-  const testSmtpConnection = async () => {
-    if (!smtp.pass) return customAlert("Please enter your SMTP password.", 'error');
-    
-    setIsTestingSmtp(true);
-    setSmtpTestResult(null);
-
-    try {
-      const res = await fetch('/api/test-connection', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ smtpConfig: smtp })
-      });
-      const data = await res.json();
-      setSmtpTestResult({ success: data.success, error: data.error });
-    } catch (err: any) {
-      setSmtpTestResult({ success: false, error: "Network error or server down" });
-    } finally {
-      setIsTestingSmtp(false);
-    }
+  const handleStopCampaign = () => {
+    stopRequestedRef.current = true;
+    setStatus((prev) => ({ ...prev, status: 'stopped' }));
   };
 
-  const progress = status ? Math.round((status.sent / status.total) * 100) : 0;
+  const progress = status.total > 0 ? Math.round((status.sent / status.total) * 100) : 0;
+  const previewRecipient: Recipient = recipients[0] || { email: 'recipient@example.com' };
+  const previewVars = buildVariablesForRecipient(previewRecipient);
+  const renderedPreviewSubject = renderSubjectLine(activeVariant.subject, previewVars);
+  const renderedPreviewHtml = renderTemplateVariables(activeVariant.body, previewVars);
+  const previewDocument = `<!doctype html><html><head><meta charset="utf-8" /></head><body style="margin:0;padding:16px;background:#ffffff;">${renderedPreviewHtml}</body></html>`;
+
+  const selectedEndRow = Math.min(recipients.length, batchStart + batchLimit - 1);
+  const selectedBatchCount = recipients.length > 0 ? Math.max(0, selectedEndRow - batchStart + 1) : 0;
+
+  const imapConfigForCleaner = {
+    host: useServerSmtpEnv && mailDefaults?.hasServerImap ? mailDefaults.imapHost : imapHost.trim(),
+    port: useServerSmtpEnv && mailDefaults?.hasServerImap ? mailDefaults.imapPort : imapPort,
+    user:
+      useServerSmtpEnv && mailDefaults?.hasServerImap
+        ? mailDefaults.imapUser
+        : smtpConfig.user.trim(),
+    pass: smtpConfig.pass,
+  };
+
+  const tabs: Array<{ id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { id: 'template', label: 'Template & Send', icon: Mail },
+    { id: 'setup', label: 'Settings & List', icon: Settings },
+    { id: 'run', label: 'Live Monitor', icon: Play },
+    { id: 'cleaner', label: 'Bounce Cleaner', icon: ShieldCheck },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#E11D48] rounded-xl flex items-center justify-center shadow-sm">
-              <Mail className="text-white w-6 h-6" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="w-9 h-9 bg-slate-900 rounded-md flex items-center justify-center">
+              <Mail className="text-white w-5 h-5" />
             </div>
             <div>
-              <h1 className="font-bold text-lg tracking-tight">Cuddles Foundation</h1>
-              <p className="text-xs text-slate-500 font-medium uppercase tracking-wider">CSR Outreach Automator</p>
+              <h1 className="text-sm font-semibold text-slate-900 leading-tight">
+                Email Automator
+              </h1>
+              <p className="text-xs text-slate-500">Outreach & Bounce Cleaner</p>
             </div>
           </div>
-          
-          <div className="flex items-center gap-4">
-             <div className="flex bg-slate-100 p-1 rounded-lg">
-                {[
-                  { id: 'setup', icon: Settings, label: 'Settings' },
-                  { id: 'template', icon: FileText, label: 'Template' },
-                  { id: 'run', icon: Send, label: 'Automation' }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id as any)}
-                    className={cn(
-                      "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all",
-                      activeTab === tab.id 
-                        ? "bg-white text-slate-900 shadow-sm" 
-                        : "text-slate-500 hover:text-slate-700 hover:bg-slate-200"
-                    )}
-                  >
-                    <tab.icon className="w-4 h-4" />
-                    {tab.label}
-                  </button>
-                ))}
-             </div>
+
+          <nav className="flex items-center gap-1 overflow-x-auto">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="hidden md:flex items-center gap-2 text-xs text-slate-600 shrink-0">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                activeSenderReady ? 'bg-emerald-500' : 'bg-amber-400'
+              }`}
+            />
+            <span className="font-mono truncate max-w-[180px]">
+              {activeSenderEmail || 'Not connected'}
+            </span>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          {/* Left Column (Forms) */}
-          <div className="lg:col-span-2 space-y-6">
-            <AnimatePresence mode="wait">
-              {activeTab === 'setup' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-6"
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <AnimatePresence>
+          {alertState && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className={`mb-6 flex items-center justify-between gap-3 px-4 py-3 rounded-md border text-sm ${
+                alertState.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : alertState.type === 'error'
+                  ? 'bg-red-50 border-red-200 text-red-900'
+                  : 'bg-sky-50 border-sky-200 text-sky-900'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {alertState.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                )}
+                <span>{alertState.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAlertState(null)}
+                className="p-1 opacity-70 hover:opacity-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* TEMPLATE TAB */}
+        {activeTab === 'template' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8 space-y-6">
+              <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-semibold text-slate-900">Email Template</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Frozen default ready to send. Use <code className="font-mono">{'{{Name}}'}</code>{' '}
+                      or any sheet column header.
+                    </p>
+                  </div>
+
+                  <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setAbMode('single')}
+                      className={`px-3 py-1.5 text-xs font-medium rounded ${
+                        abMode === 'single'
+                          ? 'bg-slate-900 text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Single
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAbMode('ab')}
+                      className={`px-3 py-1.5 text-xs font-medium rounded ${
+                        abMode === 'ab'
+                          ? 'bg-slate-900 text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      A/B Split
+                    </button>
+                  </div>
+                </div>
+
+                {abMode === 'ab' && (
+                  <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+                    {(['A', 'B'] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setEditingVariant(v)}
+                        className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
+                          editingVariant === v
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        Variant {v}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                      Sender Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={fromName}
+                      onChange={(e) => setFromName(e.target.value)}
+                      placeholder="e.g. Your Name or Team"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                      Reply-To Email (optional)
+                    </label>
+                    <input
+                      type="email"
+                      value={replyTo}
+                      onChange={(e) => setReplyTo(e.target.value)}
+                      placeholder="hello@yourdomain.com"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5 uppercase tracking-wide">
+                    Subject Line
+                  </label>
+                  <input
+                    type="text"
+                    value={activeVariant.subject}
+                    onChange={(e) =>
+                      setActiveVariant({ ...activeVariant, subject: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-1">
+                    {[
+                      { id: 'preview' as const, label: 'Preview', icon: Eye },
+                      { id: 'text' as const, label: 'Compose Text', icon: Type },
+                      { id: 'html' as const, label: 'HTML Code', icon: Code2 },
+                    ].map((mode) => {
+                      const Icon = mode.icon;
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          onClick={() => setComposeMode(mode.id)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded ${
+                            composeMode === mode.id
+                              ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5" />
+                          {mode.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-slate-500 mr-1">Insert:</span>
+                    {sheetColumns.slice(0, 6).map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => handleInsertPlaceholder(col)}
+                        className="px-2 py-1 text-[11px] font-mono bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-200"
+                      >
+                        {`{{${col}}}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {composeMode === 'preview' && (
+                  <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                    <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs">
+                      <div className="text-slate-500">
+                        Preview Subject:{' '}
+                        <span className="font-medium text-slate-900">{renderedPreviewSubject}</span>
+                      </div>
+                      <div className="text-slate-500 mt-0.5">
+                        Sample Recipient:{' '}
+                        <span className="font-mono text-slate-700">
+                          {previewRecipient.name ? `${previewRecipient.name} <${previewRecipient.email}>` : previewRecipient.email}
+                        </span>
+                      </div>
+                    </div>
+                    <iframe
+                      title="Email template preview"
+                      sandbox=""
+                      srcDoc={previewDocument}
+                      className="w-full h-[460px] border-0 bg-white"
+                    />
+                  </div>
+                )}
+
+                {composeMode === 'text' && (
+                  <textarea
+                    value={plainTextDraft}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPlainTextDraft(val);
+                      setActiveVariant({ ...activeVariant, body: textToSimpleHtml(val) });
+                    }}
+                    rows={16}
+                    className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900/10 leading-relaxed"
+                  />
+                )}
+
+                {composeMode === 'html' && (
+                  <textarea
+                    value={activeVariant.body}
+                    onChange={(e) => setActiveVariant({ ...activeVariant, body: e.target.value })}
+                    rows={16}
+                    className="w-full px-3 py-2.5 text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900/10 leading-relaxed"
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Right Sidebar */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Send className="w-4 h-4 text-slate-700" />
+                  <h3 className="text-sm font-semibold text-slate-900">Send Test Email</h3>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Verify formatting, links, and subject line in a real inbox before launching.
+                </p>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Test Recipient Email
+                  </label>
+                  <input
+                    type="email"
+                    value={testEmailAddress}
+                    onChange={(e) => setTestEmailAddress(e.target.value)}
+                    placeholder={activeSenderEmail || 'you@domain.com'}
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  />
+                </div>
+
+                {abMode === 'ab' && (
+                  <div className="flex items-center gap-2">
+                    {(['A', 'B'] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setTestVariant(v)}
+                        className={`flex-1 py-1.5 text-xs font-medium rounded border ${
+                          testVariant === v
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        Test Variant {v}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={sendTestEmail}
+                  disabled={isSendingTestEmail}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors"
                 >
-                  {/* SMTP CONFIG */}
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <div className="flex items-center justify-between mb-6">
-                      <h2 className="font-semibold text-lg flex items-center gap-2">
-                        <Settings className="w-5 h-5 text-[#E11D48]" />
-                        SMTP Configuration
-                      </h2>
-                      <div className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-                        <HelpCircle className="w-3.5 h-3.5" />
-                        Using Gmail? Use an App Password
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">Host</label>
-                        <input 
-                          value={smtp.host}
-                          onChange={e => setSmtp({...smtp, host: e.target.value})}
-                          className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">Port</label>
-                        <input 
-                          value={smtp.port}
-                          onChange={e => setSmtp({...smtp, port: e.target.value})}
-                          className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                        />
-                      </div>
-                      <div className="space-y-1.5 col-span-2">
-                        <label className="text-sm font-medium text-slate-700">Email Address</label>
-                        <input 
-                          value={smtp.user}
-                          onChange={e => setSmtp({...smtp, user: e.target.value})}
-                          className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                          placeholder="e.g. give@cuddlesfoundation.com"
-                        />
-                      </div>
-                      <div className="space-y-1.5 col-span-2">
-                        <label className="text-sm font-medium text-slate-700">App Password / Master Password</label>
-                        <div className="flex gap-2">
-                          <input 
-                            type="password"
-                            value={smtp.pass}
-                            onChange={e => setSmtp({...smtp, pass: e.target.value})}
-                            className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                            placeholder="••••••••••••••••"
-                          />
-                          <button 
-                            onClick={testSmtpConnection}
-                            disabled={isTestingSmtp}
-                            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-bold transition-all flex items-center gap-2"
-                          >
-                            {isTestingSmtp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Settings className="w-4 h-4" />}
-                            Test
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {smtpTestResult && (
-                      <div className={cn(
-                        "mt-4 p-4 rounded-xl border flex items-start gap-3",
-                        smtpTestResult.success ? "bg-emerald-50 border-emerald-100 text-emerald-800" : "bg-rose-50 border-rose-100 text-rose-800"
-                      )}>
-                        {smtpTestResult.success ? (
-                          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-                        ) : (
-                          <XCircle className="w-5 h-5 flex-shrink-0" />
-                        )}
-                        <div>
-                          <p className="font-bold text-sm">
-                            {smtpTestResult.success ? "Connection Successful!" : "Connection Failed"}
-                          </p>
-                          <p className="text-xs opacity-90 mt-1">
-                            {smtpTestResult.success 
-                              ? "Your credentials are valid. You can now start the campaign." 
-                              : smtpTestResult.error?.includes("BadCredentials") 
-                                ? "Invalid login. Please use a Google App Password (not your regular password)." 
-                                : smtpTestResult.error || "Please check your network settings and credentials."}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* DATA UPLOAD (GOOGLE SHEETS) */}
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
-                    <div>
-                      <h2 className="font-semibold text-lg flex items-center gap-2">
-                        <Users className="w-5 h-5 text-[#E11D48]" />
-                        Google Sheet Data Import
-                      </h2>
-                      <p className="text-xs text-slate-500 mt-1 font-medium">
-                        Connect directly to a Google Sheet containing <strong>Name</strong>, <strong>Email</strong>, and <strong>Attachment</strong> columns.
-                      </p>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">Google Sheet URL</label>
-                        <div className="flex gap-2">
-                          <input 
-                            value={sheetUrl}
-                            onChange={e => setSheetUrl(e.target.value)}
-                            placeholder="https://docs.google.com/spreadsheets/d/..."
-                            className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all text-sm"
-                          />
-                          <button 
-                            onClick={fetchGoogleSheet}
-                            disabled={isFetchingSheet}
-                            className="px-5 py-2 bg-[#E11D48] text-white rounded-lg text-sm font-bold shadow-sm hover:bg-rose-600 transition-all disabled:opacity-50 flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                          >
-                            {isFetchingSheet ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />}
-                            Connect Sheet
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600 space-y-1">
-                        <p className="font-bold text-slate-700 mb-1">How to share your Google Sheet & Google Drive PDFs:</p>
-                        <p>1. Open your Google Sheet, click <strong>Share</strong>, and set General Access to <strong>"Anyone with the link can view"</strong> (as Viewer).</p>
-                        <p>2. In Google Drive, share your PDFs folder similarly with <strong>"Anyone with the link can view"</strong> so the app can download and attach them.</p>
-                      </div>
-
-                      {sheetMapping && (
-                        <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-xs text-slate-700 space-y-2">
-                          <p className="font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            Google Sheet Connected Successfully!
-                          </p>
-                          <div className="grid grid-cols-3 gap-2 bg-white/70 p-2 rounded-lg border border-emerald-100/50">
-                            <div>
-                              <p className="text-[10px] text-slate-400 font-bold uppercase">Name Column</p>
-                              <p className="font-mono text-emerald-700 font-bold truncate">{sheetMapping.nameColumn}</p>
-                            </div>
-                            <div>
-                              <p className="text-[10px] text-slate-400 font-bold uppercase">Email Column</p>
-                              <p className="font-mono text-emerald-700 font-bold truncate">{sheetMapping.emailColumn}</p>
-                            </div>
-                            <div>
-                              <p className="text-[10px] text-slate-400 font-bold uppercase">Attachment (Drive)</p>
-                              <p className="font-mono text-emerald-700 font-bold truncate">
-                                {sheetMapping.attachmentColumn || <span className="text-red-500 font-bold italic">Missing</span>}
-                              </p>
-                            </div>
-                          </div>
-                          {sheetMapping.attachmentColumn ? (
-                            <p className="text-[11px] text-emerald-800 leading-relaxed">
-                              ✨ <strong>Active Connection:</strong> Individual Google Drive links placed under your <strong>"{sheetMapping.attachmentColumn}"</strong> column will be dynamically downloaded and attached as PDFs to their respective emails!
-                            </p>
-                          ) : (
-                            <p className="text-[11px] text-rose-700 leading-relaxed font-semibold">
-                              ⚠️ <strong>Column missing:</strong> No column containing "Attachment", "Drive", or "Link" was detected. Make sure you add one with the Google Drive URLs!
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Batching Selection Panel */}
-                    <div className="border-t border-slate-100 pt-6 space-y-4">
-                      <div>
-                        <h3 className="font-bold text-sm text-slate-800 uppercase tracking-wide">Manual Batching / Range Limits</h3>
-                        <p className="text-xs text-slate-500 mt-0.5 font-medium">Define which segment of your list to submit for this run (ideal for the 1,500 email-account rotation strategy).</p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <label className="text-sm font-medium text-slate-700">Start from row number</label>
-                          <input 
-                             type="number"
-                             min="1"
-                             value={batchStart}
-                             onChange={e => setBatchStart(Math.max(1, parseInt(e.target.value) || 1))}
-                             className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="text-sm font-medium text-slate-700">Emails to send this batch</label>
-                          <input 
-                             type="number"
-                             min="1"
-                             value={batchLimit}
-                             onChange={e => setBatchLimit(Math.max(1, parseInt(e.target.value) || 1))}
-                             className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Campaign Speed & Safety Selector */}
-                      <div className="space-y-2 border-t border-slate-100 pt-4">
-                        <div>
-                          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
-                            ⚡ Send Speed & Anti-Spam Profile
-                          </label>
-                          <p className="text-[11px] text-slate-500">
-                            Adjust spacing delays. Persistent SMTP pooling is automatically enabled for fast, secure pipelines.
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setSendingSpeed('safety')}
-                            className={cn(
-                              "px-3 py-2 border rounded-xl flex flex-col items-center justify-center text-center gap-1 transition-all cursor-pointer",
-                              sendingSpeed === 'safety' 
-                                ? "border-amber-300 bg-amber-50/70 text-amber-900 shadow-sm" 
-                                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
-                            )}
-                          >
-                            <span className="text-xs font-bold">Guardian Slow</span>
-                            <span className="text-[9px] text-slate-500">3-5s spacing • Ultra Safe</span>
-                          </button>
-                          
-                          <button
-                            type="button"
-                            onClick={() => setSendingSpeed('balanced')}
-                            className={cn(
-                              "px-3 py-2 border rounded-xl flex flex-col items-center justify-center text-center gap-1 transition-all cursor-pointer",
-                              sendingSpeed === 'balanced' 
-                                ? "border-emerald-300 bg-emerald-50/70 text-emerald-900 shadow-sm"
-                                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
-                            )}
-                          >
-                            <span className="text-xs font-bold">Balanced (Rec.)</span>
-                            <span className="text-[9px] text-slate-500">~1s spacing • Quick/Secure</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setSendingSpeed('fast')}
-                            className={cn(
-                              "px-3 py-2 border rounded-xl flex flex-col items-center justify-center text-center gap-1 transition-all cursor-pointer",
-                              sendingSpeed === 'fast' 
-                                ? "border-rose-300 bg-rose-50/70 text-[#E11D48] shadow-sm" 
-                                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
-                            )}
-                          >
-                            <span className="text-xs font-bold">Express Fast</span>
-                            <span className="text-[9px] text-slate-500">0.3s spacing • High Capacity</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {recipients.length > 0 && (
-                        <div className="bg-rose-50 border border-rose-100 p-3 rounded-lg text-xs font-semibold text-[#E11D48]">
-                          Selected Batch Segment: Rows {batchStart} to {Math.min(recipients.length, batchStart + batchLimit - 1)} ({Math.min(recipients.length, batchStart + batchLimit - 1) - batchStart + 1} donors)
-                        </div>
-                      )}
-                    </div>
-
-                    {recipients.length > 0 && (
-                      <div className="border-t border-slate-100 pt-6">
-                        <div className="bg-slate-50 px-4 py-2 border border-slate-200 rounded-t-xl flex justify-between items-center text-xs">
-                          <span className="font-bold text-slate-500 uppercase">Loaded: {recipients.length} donors total</span>
-                          <button onClick={() => { setRecipients([]); setSheetMapping(null); }} className="text-slate-400 hover:text-red-500 transition-colors">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                        <div className="max-h-64 overflow-y-auto border-x border-b border-slate-200 rounded-b-xl divide-y divide-slate-100">
-                          {recipients.slice(0, 10).map((r, i) => (
-                            <div key={i} className="px-4 py-2.5 text-xs flex items-center justify-between gap-4">
-                              <div className="space-y-0.5 flex-1 min-w-0">
-                                <p className="font-bold text-slate-800 flex items-center gap-1.5 truncate">
-                                  <span className="text-slate-400 font-mono font-medium">#{i+1}</span>
-                                  {r.name}
-                                </p>
-                                {r.attachment ? (
-                                  <p className="text-[10px] text-green-700 bg-green-50 px-1.5 py-0.5 rounded font-mono truncate inline-block max-w-full" title={r.attachment}>
-                                    📎 PDF: {r.attachment}
-                                  </p>
-                                ) : (
-                                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-mono">
-                                    ⚠️ No attachment link found
-                                  </span>
-                                )}
-                              </div>
-                              <span className="font-mono text-slate-500 flex-shrink-0">{r.email}</span>
-                            </div>
-                          ))}
-                          {recipients.length > 10 && (
-                            <div className="px-4 py-2 bg-slate-50 text-[10px] text-slate-400 text-center font-bold uppercase tracking-wider">
-                              + {recipients.length - 10} more recipients
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-
-              {activeTab === 'template' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-6"
-                >
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <h2 className="font-semibold text-lg flex items-center gap-2 mb-6">
-                      <FileText className="w-5 h-5 text-[#E11D48]" />
-                      Email Content
-                    </h2>
-
-                    <div className="space-y-4">
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">From Name</label>
-                        <input 
-                          value={template.fromName}
-                          onChange={e => setTemplate({...template, fromName: e.target.value})}
-                          className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">Reply-To Address</label>
-                        <input 
-                          value={template.replyTo}
-                          onChange={e => setTemplate({...template, replyTo: e.target.value})}
-                          className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all"
-                          placeholder="e.g. fundraising@cuddlesfoundation.com"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">Subject</label>
-                        <input 
-                          value={template.subject}
-                          onChange={e => setTemplate({...template, subject: e.target.value})}
-                          className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all font-semibold"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">Body</label>
-                        <div className="relative">
-                          <textarea 
-                            value={template.body}
-                            onChange={e => setTemplate({...template, body: e.target.value})}
-                            className="w-full h-80 px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#E11D48] outline-none transition-all text-sm leading-relaxed"
-                          />
-                          <div className="absolute top-2 right-2 flex gap-1">
-                            <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold">Variable: {"{{Name}}"}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="pt-4">
-                        <label className="text-sm font-medium text-slate-700 block mb-2">Introduction Deck (Attachment)</label>
-                        <div className="flex items-center gap-3">
-                          <button 
-                            onClick={() => document.getElementById('att-upload')?.click()}
-                            className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition-all"
-                          >
-                            <Upload className="w-4 h-4" />
-                            {attachment ? attachment.name : 'Attach Introduction Deck'}
-                          </button>
-                          {attachment && (
-                            <button onClick={() => setAttachment(null)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all">
-                              <Trash2 className="w-5 h-5" />
-                            </button>
-                          )}
-                          <input id="att-upload" type="file" className="hidden" onChange={e => setAttachment(e.target.files?.[0] || null)} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {activeTab === 'run' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-6"
-                >
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
-                    {!jobId ? (
-                      <div className="py-12">
-                         <div className="w-20 h-20 bg-rose-50 text-[#E11D48] rounded-full flex items-center justify-center mx-auto mb-6">
-                            <Send className="w-10 h-10 ml-1" />
-                         </div>
-                         <h3 className="text-2xl font-bold mb-2">Ready to Launch?</h3>
-                         <p className="text-slate-500 mb-8 max-w-sm mx-auto text-sm leading-relaxed">
-                            We will send emails to the active batch of <strong>{recipients.length > 0 ? Math.min(recipients.length - Math.max(0, batchStart - 1), batchLimit) : '0'}</strong> selected donors (Rows {batchStart} to {Math.min(recipients.length, batchStart + batchLimit - 1)} out of {recipients.length} total) using the "{template.fromName}" identity.
-                         </p>
-                         <button 
-                          disabled={isSending}
-                          onClick={startCampaign}
-                          className="inline-flex items-center gap-2 px-8 py-3 bg-[#E11D48] text-white rounded-xl font-bold shadow-lg shadow-rose-200 hover:bg-rose-600 transition-all disabled:opacity-50 disabled:shadow-none cursor-pointer"
-                         >
-                            {isSending ? <Loader2 className="w-5 h-5 animate-spin" /> : <ChevronRight className="w-5 h-5" />}
-                            Start Campaign Now
-                         </button>
-                         {recipients.length === 0 && (
-                           <div 
-                            onClick={() => setActiveTab('setup')}
-                            className="mt-6 flex items-center justify-center gap-2 text-rose-500 font-bold text-xs uppercase cursor-pointer hover:bg-rose-50 py-2 rounded-lg transition-all"
-                           >
-                             <AlertCircle className="w-4 h-4" />
-                             Upload a donor list in Settings to begin
-                           </div>
-                         )}
-                      </div>
-                    ) : (
-                      <div className="py-6">
-                        <div className="mb-8">
-                          <div className="flex justify-between items-end mb-2">
-                             <h3 className="text-xl font-bold">Campaign Status</h3>
-                             <span className="text-sm font-bold text-[#E11D48]">{progress}%</span>
-                          </div>
-                          <div className="h-4 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
-                             <motion.div 
-                               initial={{ width: 0 }}
-                               animate={{ width: `${progress}%` }}
-                               className="h-full bg-[#E11D48] rounded-full shadow-[0_0_8px_rgba(225,29,72,0.3)]"
-                             />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-4 mb-4">
-                          <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total</p>
-                            <p className="text-2xl font-bold">{status?.total || recipients.length}</p>
-                          </div>
-                          <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
-                            <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Sent</p>
-                            <p className="text-2xl font-bold text-emerald-700">{status?.sent || 0}</p>
-                          </div>
-                          <div className="bg-rose-50 p-4 rounded-xl border border-rose-100">
-                            <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest mb-1">Errors</p>
-                            <p className="text-2xl font-bold text-rose-700">{status?.errors?.length || 0}</p>
-                          </div>
-                        </div>
-
-                        {status?.lastSentEmail && (
-                          <div className="mb-8 p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center gap-2">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last Sent:</span>
-                            <span className="text-xs font-mono text-slate-600 truncate max-w-[200px]">{status.lastSentEmail}</span>
-                          </div>
-                        )}
-
-                        {status?.status === 'running' && (
-                          <div className="flex flex-col items-center gap-4">
-                            {status?.pausedUntil && timeLeft ? (
-                              <div className="flex flex-col items-center gap-2">
-                                <div className="flex items-center justify-center gap-2 text-amber-600 font-bold bg-amber-50 px-6 py-3 rounded-2xl border border-amber-100 shadow-sm animate-pulse">
-                                  <Loader2 className="w-5 h-5 animate-spin" />
-                                  Account Cool-down: Resuming in {timeLeft}
-                                </div>
-                                <p className="text-[10px] text-amber-500 font-medium uppercase tracking-wider">
-                                  Pausing for 5 mins after every 100 emails to prevent lockout
-                                </p>
-                              </div>
-                            ) : (
-                              <div className="flex items-center justify-center gap-2 text-[#E11D48] font-semibold animate-pulse">
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                Broadcasting emails...
-                              </div>
-                            )}
-                            
-                            <button 
-                              onClick={async () => {
-                                if (jobId) {
-                                  try {
-                                    await fetch(`/api/stop-campaign/${jobId}`, { method: 'POST' });
-                                    setIsSending(false);
-                                  } catch (err) {
-                                    console.error("Failed to stop:", err);
-                                  }
-                                }
-                              }}
-                              className="px-4 py-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs font-bold hover:bg-rose-100 transition-colors border border-rose-100 flex items-center gap-2"
-                            >
-                              <XCircle className="w-3.5 h-3.5" />
-                              STOP CAMPAIGN
-                            </button>
-                          </div>
-                        )}
-
-                        {status?.status === 'completed' && (
-                          <div className="space-y-4">
-                            <div className="flex items-center justify-center gap-2 text-emerald-600 bg-emerald-50 px-4 py-2 rounded-lg font-bold mx-auto w-fit">
-                              <CheckCircle2 className="w-5 h-5" />
-                              Campaign Finished
-                            </div>
-                            <button 
-                              onClick={() => { 
-                                setJobId(null); 
-                                setStatus(null); 
-                                localStorage.removeItem('cuddles_last_job_id');
-                              }}
-                              className="text-sm font-medium text-slate-400 hover:text-slate-600"
-                            >
-                              Reset Dashboard
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {status?.errors && status.errors.length > 0 && (
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                      <div className="bg-rose-50 px-6 py-3 border-b border-rose-100">
-                        <h4 className="font-bold text-rose-700 text-sm">Failed Deliveries ({status.errors.length})</h4>
-                      </div>
-                      <div className="max-h-60 overflow-y-auto">
-                        {status.errors.map((err, i) => (
-                          <div key={i} className="px-6 py-3 text-xs border-b border-slate-100 flex items-center justify-between">
-                            <span className="font-mono text-slate-500">{err.email}</span>
-                            <span className="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded uppercase">{err.error}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                  {isSendingTestEmail ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
                   )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  {isSendingTestEmail ? 'Sending Test...' : 'Send 1 Test Email'}
+                </button>
+              </div>
 
-          {/* Right Column (Instructions/Summary) */}
-          <div className="space-y-6">
-            <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-xl shadow-slate-200 relative overflow-hidden">
-              <div className="absolute -top-10 -right-10 w-24 h-24 bg-white/5 rounded-full blur-2xl" />
-              <h3 className="font-bold text-white mb-4 flex items-center gap-2 italic">
-                Cuddles Mission Control
-              </h3>
-              <ul className="space-y-4 text-sm text-slate-300">
-                <li className="flex gap-3">
-                  <div className={cn("w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold", 
-                    smtp.pass ? "bg-emerald-500 text-white" : "bg-white/10 text-white/40")}>
-                    {smtp.pass ? <CheckCircle2 className="w-3 h-3" /> : "1"}
+              <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-slate-700" />
+                  <h3 className="text-sm font-semibold text-slate-900">Campaign Launch</h3>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
+                    <div className="text-slate-500">Loaded Rows</div>
+                    <div className="text-lg font-semibold text-slate-900 tabular-nums mt-0.5">
+                      {recipients.length}
+                    </div>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
+                    <div className="text-slate-500">Selected Batch</div>
+                    <div className="text-lg font-semibold text-slate-900 tabular-nums mt-0.5">
+                      {selectedBatchCount}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                      Start Row
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      value={batchStart}
+                      onChange={(e) => setBatchStart(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-md tabular-nums"
+                    />
                   </div>
                   <div>
-                    <p className="font-bold text-white">Connect SMTP</p>
-                    <p className="text-xs opacity-70">Enter your Cuddles foundation email/alias and app password.</p>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                      Batch Limit
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={2000}
+                      value={batchLimit}
+                      onChange={(e) =>
+                        setBatchLimit(Math.max(1, Math.min(2000, Number(e.target.value) || 500)))
+                      }
+                      className="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-md tabular-nums"
+                    />
                   </div>
-                </li>
-                <li className="flex gap-3">
-                  <div className={cn("w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold", 
-                    recipients.length > 0 ? "bg-emerald-500 text-white" : "bg-white/10 text-white/40")}>
-                    {recipients.length > 0 ? <CheckCircle2 className="w-3 h-3" /> : "2"}
-                  </div>
-                  <div>
-                    <p className="font-bold text-white">Import Google Sheet</p>
-                    <p className="text-xs opacity-70">Load donors directly. Supports dynamic Google Drive PDFs as inline attachments.</p>
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <div className={cn("w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold", 
-                    recipients.length > 0 ? "bg-emerald-500 text-white" : "bg-white/10 text-white/40")}>
-                    {recipients.length > 0 ? <CheckCircle2 className="w-3 h-3" /> : "3"}
-                  </div>
-                  <div>
-                    <p className="font-bold text-white">Define Batch limits</p>
-                    <p className="text-xs opacity-70">Control donor ranges to split campaigns across multiple SMTP mailboxes manually.</p>
-                  </div>
-                </li>
-              </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={promptStartCampaign}
+                  disabled={status.status === 'running'}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors"
+                >
+                  <Play className="w-4 h-4" />
+                  Launch Campaign
+                </button>
+              </div>
             </div>
+          </div>
+        )}
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200">
-               <h4 className="text-sm font-bold mb-4 flex items-center gap-2">
-                 <AlertCircle className="w-4 h-4 text-rose-500" />
-                 Gmail Requirements
-               </h4>
-               <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-slate-600">
-                    To send emails via Gmail (like give@cuddlesfoundation.com), you <strong>MUST</strong> use an App Password.
+        {/* SETTINGS & LIST TAB */}
+        {activeTab === 'setup' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Mail Sender */}
+            <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">Sender Connection</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Passwords and tokens are held strictly in memory for this session only.
                   </p>
-                  <div className="space-y-2">
-                    <div className="flex items-start gap-2 text-xs">
-                      <div className="w-4 h-4 rounded bg-slate-100 flex items-center justify-center text-[10px] font-bold flex-shrink-0">1</div>
-                      <span>Enable <strong>2-Step Verification</strong> in your Google Account.</span>
-                    </div>
-                    <div className="flex items-start gap-2 text-xs">
-                      <div className="w-4 h-4 rounded bg-slate-100 flex items-center justify-center text-[10px] font-bold flex-shrink-0">2</div>
-                      <span>Go to "App Passwords" and generate one for "Mail".</span>
-                    </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 p-1 bg-slate-50 border border-slate-200 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => setSenderProvider('smtp')}
+                  className={`py-2 text-xs font-medium rounded transition-colors ${
+                    senderProvider === 'smtp'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Hostinger / Custom SMTP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSenderProvider('google')}
+                  className={`py-2 text-xs font-medium rounded transition-colors ${
+                    senderProvider === 'google'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Gmail API Token
+                </button>
+              </div>
+
+              {senderProvider === 'smtp' ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={handleApplyHostingerPreset}
+                      className="text-xs font-medium text-blue-600 hover:text-blue-700 underline"
+                    >
+                      Use Hostinger Webmail Preset (465 SSL / 993 SSL)
+                    </button>
+                    {mailDefaults?.hasServerSmtp && (
+                      <label className="inline-flex items-center gap-1.5 text-xs text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={useServerSmtpEnv}
+                          onChange={(e) => setUseServerSmtpEnv(e.target.checked)}
+                        />
+                        Use server env
+                      </label>
+                    )}
                   </div>
-                  <a 
-                    href="https://myaccount.google.com/apppasswords" 
-                    target="_blank" 
-                    className="flex items-center justify-between p-3 bg-rose-50 border border-rose-100 rounded-lg text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all mt-2"
+
+                  {!useServerSmtpEnv && (
+                    <>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="col-span-2">
+                          <label className="block text-xs font-medium text-slate-600 mb-1">
+                            SMTP Host
+                          </label>
+                          <input
+                            type="text"
+                            value={smtpConfig.host}
+                            onChange={(e) => {
+                              setSmtpConfig({ ...smtpConfig, host: e.target.value });
+                              setSmtpVerifiedAccount(null);
+                            }}
+                            placeholder="smtp.hostinger.com"
+                            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">
+                            SMTP Port
+                          </label>
+                          <select
+                            value={smtpConfig.port}
+                            onChange={(e) => {
+                              const port = Number(e.target.value);
+                              setSmtpConfig({ ...smtpConfig, port, secure: port === 465 });
+                              setSmtpVerifiedAccount(null);
+                            }}
+                            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md tabular-nums"
+                          >
+                            <option value={465}>465 (SSL)</option>
+                            <option value={587}>587 (TLS)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                          Webmail Email Address
+                        </label>
+                        <input
+                          type="email"
+                          value={smtpConfig.user}
+                          onChange={(e) => {
+                            setSmtpConfig({ ...smtpConfig, user: e.target.value });
+                            setSmtpVerifiedAccount(null);
+                          }}
+                          placeholder="hello@yourdomain.com"
+                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                          Password / Third-Party App Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={showSmtpPassword ? 'text' : 'password'}
+                            value={smtpConfig.pass}
+                            onChange={(e) => {
+                              setSmtpConfig({ ...smtpConfig, pass: e.target.value });
+                              setSmtpVerifiedAccount(null);
+                            }}
+                            placeholder="Enter mailbox or app password"
+                            className="w-full px-3 py-2 pr-10 text-sm border border-slate-200 rounded-md"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowSmtpPassword((s) => !s)}
+                            className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
+                          >
+                            {showSmtpPassword ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                        <div className="col-span-2">
+                          <label className="block text-xs font-medium text-slate-600 mb-1">
+                            IMAP Host (for Bounce Cleaner)
+                          </label>
+                          <input
+                            type="text"
+                            value={imapHost}
+                            onChange={(e) => setImapHost(e.target.value)}
+                            placeholder="imap.hostinger.com"
+                            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">
+                            IMAP Port
+                          </label>
+                          <input
+                            type="number"
+                            value={imapPort}
+                            onChange={(e) => setImapPort(Number(e.target.value) || 993)}
+                            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleVerifySmtp}
+                      disabled={isVerifyingSmtp}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors"
+                    >
+                      {isVerifyingSmtp && <Loader2 className="w-4 h-4 animate-spin" />}
+                      Test SMTP Connection
+                    </button>
+
+                    {smtpVerifiedAccount && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                        <CheckCircle2 className="w-4 h-4" />
+                        Verified: {smtpVerifiedAccount}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md p-3">
+                    Paste a valid Google OAuth access token with Gmail send scope if you want to
+                    dispatch through the Gmail REST API instead of SMTP.
+                  </p>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                      Gmail Sender Email
+                    </label>
+                    <input
+                      type="email"
+                      value={googleAccountEmail}
+                      onChange={(e) => setGoogleAccountEmail(e.target.value)}
+                      placeholder="you@gmail.com"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                      OAuth Access Token
+                    </label>
+                    <input
+                      type="password"
+                      value={googleAccessToken}
+                      onChange={(e) => setGoogleAccessToken(e.target.value)}
+                      placeholder="Held in memory only"
+                      className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-slate-100">
+                <label className="block text-xs font-medium text-slate-600 mb-2">
+                  Sending Pacing
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPacingSpeed('smart')}
+                    className={`p-3 text-left rounded-md border text-xs ${
+                      pacingSpeed === 'smart'
+                        ? 'border-slate-900 bg-slate-50'
+                        : 'border-slate-200 hover:bg-slate-50'
+                    }`}
                   >
-                    Generate App Password
-                    <ChevronRight className="w-4 h-4" />
-                  </a>
-               </div>
+                    <div className="font-semibold text-slate-900">Smart (2.5–3.5s)</div>
+                    <div className="text-slate-500 mt-0.5">Recommended for warm domains</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPacingSpeed('gentle')}
+                    className={`p-3 text-left rounded-md border text-xs ${
+                      pacingSpeed === 'gentle'
+                        ? 'border-slate-900 bg-slate-50'
+                        : 'border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="font-semibold text-slate-900">Gentle (4.5–5.5s)</div>
+                    <div className="text-slate-500 mt-0.5">Safer for newer domains</div>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="bg-emerald-50 text-emerald-800 rounded-2xl p-6 border border-emerald-100">
-               <h4 className="text-xs font-bold uppercase tracking-widest mb-2 flex items-center gap-2">
-                 <Monitor className="w-3.5 h-3.5" />
-                 Best Practices & Limits
-               </h4>
-               <ul className="text-[11px] space-y-2 list-disc pl-3">
-                  <li><strong>Human Pattern:</strong> We pause for 5 mins after every 100 emails & use random delays.</li>
-                  <li><strong>Safety First:</strong> For your account's health, keep daily total under <strong>500 emails</strong>.</li>
-                  <li><strong>No Dual Logins:</strong> Do not use this account in Gmail while a campaign is running.</li>
-                  <li><strong>Bounce Checking:</strong> Check your Gmail inbox for delivery errors after the campaign.</li>
-               </ul>
+            {/* Recipient List */}
+            <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Recipient List</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Upload a CSV file or connect a public Google Sheet. Duplicate emails are skipped
+                  automatically.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-slate-600">
+                  Public Google Sheet URL
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={sheetUrl}
+                    onChange={(e) => setSheetUrl(e.target.value)}
+                    placeholder="https://docs.google.com/spreadsheets/d/..."
+                    className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-md"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleFetchSheet}
+                    disabled={isFetchingSheet}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-medium rounded-md whitespace-nowrap"
+                  >
+                    {isFetchingSheet ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <FileSpreadsheet className="w-4 h-4" />
+                    )}
+                    Load Sheet
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="bg-white px-2 text-slate-400 uppercase">or</span>
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => csvFileInputRef.current?.click()}
+                  className="w-full flex flex-col items-center justify-center gap-2 py-8 border-2 border-dashed border-slate-200 hover:border-slate-400 rounded-md transition-colors text-sm text-slate-600"
+                >
+                  <Upload className="w-5 h-5 text-slate-400" />
+                  <span className="font-medium text-slate-900">Upload CSV file</span>
+                  <span className="text-xs text-slate-500">
+                    Include columns like <code className="font-mono">Name</code> and{' '}
+                    <code className="font-mono">Email</code>
+                  </span>
+                </button>
+                <input
+                  ref={csvFileInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={handleCsvUpload}
+                  className="hidden"
+                />
+              </div>
+
+              <div className="border border-slate-200 rounded-md overflow-hidden">
+                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 tabular-nums">
+                    <Users className="w-3.5 h-3.5" />
+                    {recipients.length} unique recipient(s)
+                  </span>
+                  {sheetTitle && (
+                    <span className="text-slate-500 truncate max-w-[180px]">{sheetTitle}</span>
+                  )}
+                </div>
+
+                {recipients.length === 0 ? (
+                  <div className="px-4 py-6 text-center text-xs text-slate-500">
+                    No recipients loaded yet.
+                  </div>
+                ) : (
+                  <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                    {recipients.slice(0, 15).map((r, idx) => (
+                      <div
+                        key={r.email}
+                        className="px-4 py-2 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="truncate">
+                          <span className="text-slate-400 tabular-nums mr-2">#{idx + 1}</span>
+                          <span className="font-medium text-slate-900">{r.name || '—'}</span>
+                        </div>
+                        <span className="font-mono text-slate-600 truncate">{r.email}</span>
+                      </div>
+                    ))}
+                    {recipients.length > 15 && (
+                      <div className="px-4 py-2 text-center text-xs text-slate-400 tabular-nums">
+                        Showing first 15 of {recipients.length} recipients
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
+
+        {/* RUN / LIVE MONITOR TAB */}
+        {activeTab === 'run' && (
+          <div className="space-y-6">
+            <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">Live Campaign Monitor</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Status: <span className="font-medium text-slate-900 uppercase">{status.status}</span>
+                    {status.lastSentEmail && ` · Last sent: ${status.lastSentEmail}`}
+                  </p>
+                </div>
+
+                {status.status === 'running' ? (
+                  <button
+                    type="button"
+                    onClick={handleStopCampaign}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-md"
+                  >
+                    <Square className="w-4 h-4" />
+                    Stop Campaign
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={promptStartCampaign}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-md"
+                  >
+                    <Play className="w-4 h-4" />
+                    Start Campaign
+                  </button>
+                )}
+              </div>
+
+              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-slate-900 transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                <div className="p-4 bg-slate-50 rounded-md border border-slate-200">
+                  <div className="text-slate-500">Sent</div>
+                  <div className="text-2xl font-semibold text-slate-900 tabular-nums mt-1">
+                    {status.sent}
+                  </div>
+                </div>
+                <div className="p-4 bg-slate-50 rounded-md border border-slate-200">
+                  <div className="text-slate-500">Total Target</div>
+                  <div className="text-2xl font-semibold text-slate-900 tabular-nums mt-1">
+                    {status.total}
+                  </div>
+                </div>
+                <div className="p-4 bg-slate-50 rounded-md border border-slate-200">
+                  <div className="text-slate-500">Progress</div>
+                  <div className="text-2xl font-semibold text-slate-900 tabular-nums mt-1">
+                    {progress}%
+                  </div>
+                </div>
+                <div className="p-4 bg-slate-50 rounded-md border border-slate-200">
+                  <div className="text-slate-500">Errors</div>
+                  <div className="text-2xl font-semibold text-red-600 tabular-nums mt-1">
+                    {status.errors.length}
+                  </div>
+                </div>
+              </div>
+
+              {abMode === 'ab' && (
+                <div className="flex items-center gap-6 text-xs text-slate-600 tabular-nums">
+                  <span>Variant A sent: {status.variantASent}</span>
+                  <span>Variant B sent: {status.variantBSent}</span>
+                </div>
+              )}
+
+              {timeLeft && (
+                <div className="flex items-center gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                  <PauseCircle className="w-4 h-4 shrink-0" />
+                  <span>Cooldown pause active to protect sender reputation. Resuming in {timeLeft}.</span>
+                </div>
+              )}
+
+              {status.stopReason && (
+                <div className="flex items-center gap-2 text-xs text-slate-800 bg-slate-100 border border-slate-200 rounded-md px-3 py-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{status.stopReason}</span>
+                </div>
+              )}
+            </div>
+
+            {status.errors.length > 0 && (
+              <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-200 text-sm font-semibold text-slate-900 tabular-nums">
+                  Delivery Errors ({status.errors.length})
+                </div>
+                <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                  {status.errors.map((item, idx) => (
+                    <div key={`${item.email}-${idx}`} className="px-6 py-3 text-xs">
+                      <div className="font-mono text-slate-900">{item.email}</div>
+                      <div className="text-red-600 mt-0.5">{item.error}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* BOUNCE CLEANER TAB */}
+        {activeTab === 'cleaner' && (
+          <BounceCleaner
+            defaultSource={senderProvider === 'google' ? 'gmail' : 'imap'}
+            gmailAccessToken={googleAccessToken.trim() || null}
+            gmailAccountEmail={googleAccountEmail.trim() || null}
+            imapConfig={imapConfigForCleaner}
+            useServerImapEnv={useServerSmtpEnv && Boolean(mailDefaults?.hasServerImap)}
+            onAlert={customAlert}
+          />
+        )}
       </main>
 
-      {/* Floating Status (Mobile-ish) */}
-      <AnimatePresence>
-        {isSending && status && status.total > 0 && (
-          <motion.div 
-            initial={{ y: 100 }}
-            animate={{ y: 0 }}
-            exit={{ y: 100 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-4 rounded-full shadow-2xl z-50 flex items-center gap-4"
-          >
-             <div className="w-8 h-8 rounded-full border-2 border-[#E11D48] border-t-transparent animate-spin" />
-             <div className="text-sm font-bold flex flex-col">
-               <span>Campaign In Progress: {status?.sent || 0} / {status?.total || 0}</span>
-               {status?.errors && status.errors.length > 0 && (
-                 <span className="text-rose-400 text-[10px]">Failures: {status.errors.length}</span>
-               )}
-             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Custom Alerts */}
-      <AnimatePresence>
-        {alertState && (
-          <motion.div
-            initial={{ opacity: 0, y: -50, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed top-20 right-6 z-50 max-w-sm w-full bg-white rounded-xl shadow-2xl border border-slate-100 p-4 flex items-start gap-3"
-          >
-            {alertState.type === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-            ) : alertState.type === 'error' ? (
-              <XCircle className="w-5 h-5 text-rose-500 flex-shrink-0" />
-            ) : (
-              <AlertCircle className="w-5 h-5 text-sky-500 flex-shrink-0" />
-            )}
-            <div className="flex-1">
-              <p className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                {alertState.type === 'success' ? 'Success' : alertState.type === 'error' ? 'Warning / Error' : 'Notification'}
-              </p>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">{alertState.message}</p>
-            </div>
-            <button 
-              onClick={() => setAlertState(null)} 
-              className="text-slate-400 hover:text-slate-600 text-xs font-bold bg-slate-50 hover:bg-slate-100 px-1.5 py-0.5 rounded transition-all"
-            >
-              ✕
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Custom Confirm Modal */}
+      {/* Confirmation Modal */}
       <AnimatePresence>
         {confirmState && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 text-center space-y-4"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-white border border-slate-200 rounded-lg max-w-md w-full p-6 shadow-xl space-y-4"
             >
-              <div className="w-12 h-12 bg-rose-50 text-[#E11D48] rounded-full flex items-center justify-center mx-auto">
-                <Send className="w-6 h-6 ml-0.5" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">Confirm Launch</h3>
-              <p className="text-sm text-slate-500 leading-relaxed">
-                {confirmState.message}
-              </p>
-              <div className="flex gap-3 pt-2">
+              <h3 className="text-base font-semibold text-slate-900">{confirmState.title}</h3>
+              <p className="text-sm text-slate-600">{confirmState.message}</p>
+              <div className="flex justify-end gap-2 pt-2">
                 <button
+                  type="button"
                   onClick={() => setConfirmState(null)}
-                  className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all"
+                  className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-200 rounded-md hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={confirmState.onConfirm}
-                  className="flex-1 px-4 py-2.5 bg-[#E11D48] hover:bg-rose-600 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-100"
+                  className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800"
                 >
-                  Confirm & Launch
+                  Confirm & Send
                 </button>
               </div>
             </motion.div>
