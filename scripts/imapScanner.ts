@@ -228,3 +228,126 @@ export async function scanMailboxForSuppressions(config: {
     scannedMessages,
   };
 }
+
+export interface SentFolderAppenderLike {
+  append(rawMime: Buffer, date?: Date): Promise<string>;
+  close(): Promise<void>;
+}
+
+/**
+ * Picks the mailbox path used for Sent emails. Hostinger uses "INBOX.Sent"
+ * (and marks it with specialUse "\\Sent").
+ */
+export function resolveSentFolderName(
+  mailboxes: Array<{ path: string; specialUse?: string }>,
+  preferredFolder?: string
+): string {
+  const pref = preferredFolder?.trim();
+  if (pref) {
+    const exact = mailboxes.find((m) => m.path.toLowerCase() === pref.toLowerCase());
+    if (exact) return exact.path;
+  }
+
+  const bySpecialUse = mailboxes.find((m) => m.specialUse === '\\Sent');
+  if (bySpecialUse) return bySpecialUse.path;
+
+  const candidates = ['INBOX.Sent', 'Sent', 'Sent Messages', 'Sent Items'];
+  for (const name of candidates) {
+    const found = mailboxes.find((m) => m.path.toLowerCase() === name.toLowerCase());
+    if (found) return found.path;
+  }
+
+  return pref || 'INBOX.Sent';
+}
+
+export class ImapSentAppender implements SentFolderAppenderLike {
+  private client: ImapFlow | null = null;
+  private sentFolder: string | null = null;
+  private readonly host: string;
+  private readonly port: number;
+  private readonly user: string;
+  private readonly pass: string;
+  private readonly preferredFolder?: string;
+
+  constructor(config: {
+    host: string;
+    port: number;
+    user: string;
+    pass: string;
+    preferredFolder?: string;
+  }) {
+    this.host = config.host;
+    this.port = config.port;
+    this.user = config.user.trim();
+    this.pass = config.pass;
+    this.preferredFolder = config.preferredFolder?.trim() || undefined;
+  }
+
+  private async ensureConnected(): Promise<{ client: ImapFlow; folder: string }> {
+    if (this.client && this.client.usable && this.sentFolder) {
+      return { client: this.client, folder: this.sentFolder };
+    }
+
+    await this.close();
+
+    if (!isValidEmail(this.user)) {
+      throw new Error('IMAP_USER must be a valid email address.');
+    }
+    if (!this.pass) {
+      throw new Error('IMAP_PASS is required to save copies to Sent.');
+    }
+    const port = validatePort(this.port, ALLOWED_IMAP_PORTS, 'IMAP');
+    const validatedHost = await resolveAndValidateMailHost(this.host);
+
+    const client = new ImapFlow({
+      host: validatedHost.address,
+      port,
+      secure: true,
+      auth: { user: this.user, pass: this.pass },
+      tls: { servername: validatedHost.hostname, rejectUnauthorized: true },
+      logger: false,
+      socketTimeout: 35000,
+    });
+
+    await client.connect();
+    const list = await client.list();
+    const folder = resolveSentFolderName(
+      list.map((m) => ({ path: m.path, specialUse: m.specialUse })),
+      this.preferredFolder
+    );
+
+    this.client = client;
+    this.sentFolder = folder;
+    return { client, folder };
+  }
+
+  async append(rawMime: Buffer, date?: Date): Promise<string> {
+    try {
+      const { client, folder } = await this.ensureConnected();
+      await client.append(folder, rawMime, ['\\Seen'], date);
+      return folder;
+    } catch {
+      // One clean reconnect retry in case Hostinger closed the idle IMAP socket during a cooldown pause
+      await this.close();
+      const { client, folder } = await this.ensureConnected();
+      await client.append(folder, rawMime, ['\\Seen'], date);
+      return folder;
+    }
+  }
+
+  async close(): Promise<void> {
+    const c = this.client;
+    this.client = null;
+    if (!c) return;
+    try {
+      await c.logout();
+    } catch {
+      try {
+        c.close();
+      } catch {
+        // ignore close error
+      }
+    }
+  }
+}
+

@@ -65,6 +65,8 @@ This document describes the complete technical architecture of both:
          │       failures or auth/quota error   │
          │     • Record every result in memory  │
          │       & flush state in finally{}     │
+         │     • Save read copy via IMAP APPEND │
+         │       to INBOX.Sent (non-fatal)      │
          └──────────────────┬───────────────────┘
                             ▼
          ┌──────────────────────────────────────┐
@@ -197,6 +199,8 @@ Append-only daily CSV log:
 | `GOOGLE_SHEET_TAB` | *(first tab)* | Tab name if sheet has multiple tabs |
 | `IMAP_ENABLED` | `true` | Set `false` to skip pre-flight bounce/opt-out scan |
 | `IMAP_DAYS_BACK` | `14` | Lookback window for bounces and `"stop"` replies |
+| `SAVE_TO_SENT` | `true` | Save a `\Seen` copy of each sent email to Hostinger's Sent folder via IMAP |
+| `IMAP_SENT_FOLDER` | *(auto)* | Optional folder override (auto-detects `\Sent` / `INBOX.Sent`) |
 | `MIN_DELAY_MS` | `2500` | Min pause between emails (ms) |
 | `MAX_DELAY_MS` | `4000` | Max pause between emails (ms) |
 | `BATCH_PAUSE_EVERY` | `50` | Trigger cooldown after this many sends |

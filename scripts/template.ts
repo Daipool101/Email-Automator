@@ -141,6 +141,7 @@ export interface DailyAuditSummary {
   remainingLeads: number;
   sheetUpdated: boolean;
   sheetUpdateNote: string;
+  sentFolderNote?: string;
   stoppedEarlyReason?: string;
   sampleErrors: Array<{ email: string; error: string }>;
 }
@@ -194,7 +195,8 @@ export function buildDailyAuditEmail(summary: DailyAuditSummary): {
       <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #475569;">Skipped suppressed (bounced/opted out/max retries)</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; text-align: right;">${summary.skippedSuppressed}</td></tr>
       <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #475569;">Total sent all-time</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: 600; text-align: right;">${summary.totalSentAllTime}</td></tr>
       <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #475569;">Remaining unsent leads</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: 600; text-align: right;">${summary.remainingLeads} (~${etaDays} day(s) left)</td></tr>
-      <tr><td style="padding: 8px 12px; color: #475569;">Master Sheet update</td><td style="padding: 8px 12px; text-align: right;">${escapeHtml(summary.sheetUpdateNote)}</td></tr>
+      <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #475569;">Master Sheet update</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; text-align: right;">${escapeHtml(summary.sheetUpdateNote)}</td></tr>
+      <tr><td style="padding: 8px 12px; color: #475569;">Hostinger Sent folder</td><td style="padding: 8px 12px; text-align: right;">${escapeHtml(summary.sentFolderNote || '—')}</td></tr>
     </tbody>
   </table>
   ${errorRowsHtml}
@@ -215,6 +217,7 @@ export function buildDailyAuditEmail(summary: DailyAuditSummary): {
     `Total sent all-time: ${summary.totalSentAllTime}`,
     `Remaining unsent leads: ${summary.remainingLeads} (~${etaDays} day(s) left)`,
     `Master Sheet update: ${summary.sheetUpdateNote}`,
+    summary.sentFolderNote ? `Hostinger Sent folder: ${summary.sentFolderNote}` : '',
     ...summary.sampleErrors.map((e) => `Error: ${e.email} -> ${e.error}`),
   ].filter(Boolean);
 

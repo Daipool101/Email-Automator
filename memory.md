@@ -46,6 +46,7 @@ This file is the permanent single source of truth for decisions, preferences, se
    - Cooldown pause: `2 minutes` after every `50` sent emails.
    - Circuit breaker: halts run automatically after `10` consecutive SMTP errors (or immediately on auth/quota errors) so quota/leads aren't wasted.
    - Checkpointing: `automation/state.json` is saved in `try/finally` so even if a run stops partway, already-sent emails are never re-sent.
+   - **Hostinger Sent Folder Sync:** Because plain SMTP does not save copies to webmail `Sent`, the runner automatically appends a `\Seen` RFC 2822 copy to `INBOX.Sent` via IMAP (`SAVE_TO_SENT=true` by default, optional `IMAP_SENT_FOLDER` override, 1 reconnect retry on idle timeout). Append failures are strictly **non-fatal** and never trigger duplicate sends; results are reported in the daily audit email.
 6. **Frozen Email Template (Single Source of Truth in `scripts/template.ts`):**
    - Subject line: `{{Name}}, are recruiters finding you on Naukri?`
      - When `Name` is present (e.g. `Rahul`) → `Rahul, are recruiters finding you on Naukri?`

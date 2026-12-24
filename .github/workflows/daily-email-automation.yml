@@ -80,6 +80,8 @@ jobs:
           AFTER_WEEK1_DAILY_LIMIT: ${{ vars.AFTER_WEEK1_DAILY_LIMIT || '490' }}
           WARMUP_DAYS: ${{ vars.WARMUP_DAYS || '7' }}
           CAMPAIGN_START_DATE_IST: ${{ vars.CAMPAIGN_START_DATE_IST }}
+          SAVE_TO_SENT: ${{ vars.SAVE_TO_SENT || 'true' }}
+          IMAP_SENT_FOLDER: ${{ vars.IMAP_SENT_FOLDER }}
           VAR_DRY_RUN: ${{ vars.DRY_RUN }}
           VAR_IMAP_ENABLED: ${{ vars.IMAP_ENABLED }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}

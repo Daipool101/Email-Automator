@@ -14,7 +14,12 @@ import {
   type SheetRowUpdate,
   writeLeadUpdatesToSheet,
 } from './googleSheets.ts';
-import { type MailboxScanResult, scanMailboxForSuppressions } from './imapScanner.ts';
+import {
+  ImapSentAppender,
+  type MailboxScanResult,
+  scanMailboxForSuppressions,
+  type SentFolderAppenderLike,
+} from './imapScanner.ts';
 import {
   appendAuditCsvRow,
   type AutomationState,
@@ -60,6 +65,8 @@ export interface DailyRunnerConfig {
   imapUser: string;
   imapPass: string;
   imapDaysBack: number;
+  saveToSent?: boolean;
+  imapSentFolder?: string;
   dailyLimit: number;
   explicitDailyLimitOverride: boolean;
   week1DailyLimit: number;
@@ -79,6 +86,7 @@ export interface DailyRunnerConfig {
 
 export interface DailyRunnerDeps {
   createTransporter?: (config: DailyRunnerConfig) => Promise<MailSenderLike>;
+  createSentAppender?: (config: DailyRunnerConfig) => SentFolderAppenderLike;
   fetchSheet?: (args: {
     sheetUrl: string;
     tabName?: string;
@@ -196,6 +204,8 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): DailyRu
     imapUser: (env.IMAP_USER || smtpUser).trim(),
     imapPass: env.IMAP_PASS || smtpPass,
     imapDaysBack: parsePositiveInt(env.IMAP_DAYS_BACK, 14, 1),
+    saveToSent: parseBool(env.SAVE_TO_SENT, true),
+    imapSentFolder: env.IMAP_SENT_FOLDER?.trim() || undefined,
     dailyLimit: explicitDailyLimitOverride
       ? parsePositiveInt(explicitDailyRaw, week1DailyLimit, 1)
       : week1DailyLimit,
@@ -253,6 +263,39 @@ export async function runDailyAutomation(
   const writeSheet = deps.writeSheetUpdates || writeLeadUpdatesToSheet;
   const scanMailbox = deps.scanMailbox || scanMailboxForSuppressions;
   const createTransporter = deps.createTransporter || defaultCreateTransporter;
+
+  const rawMimeTransporter = nodemailer.createTransport({
+    streamTransport: true,
+    buffer: true,
+    newline: 'windows',
+  });
+
+  async function buildRawSentMime(mail: {
+    from: string;
+    to: string;
+    replyTo?: string;
+    subject: string;
+    text: string;
+    html: string;
+    messageId?: string;
+    date: Date;
+  }): Promise<Buffer> {
+    const info = await rawMimeTransporter.sendMail(mail);
+    return Buffer.isBuffer(info.message)
+      ? info.message
+      : Buffer.from(String(info.message || ''), 'utf8');
+  }
+
+  const createSentAppender =
+    deps.createSentAppender ||
+    ((cfg: DailyRunnerConfig) =>
+      new ImapSentAppender({
+        host: cfg.imapHost,
+        port: cfg.imapPort,
+        user: cfg.imapUser,
+        pass: cfg.imapPass,
+        preferredFolder: cfg.imapSentFolder,
+      }));
 
   if (!config.googleSheetUrl) {
     throw new Error('GOOGLE_SHEET_URL is required.');
@@ -377,6 +420,13 @@ export async function runDailyAutomation(
 
   // 4. Send emails safely with pacing, cooldown, and circuit breaker
   let transporter: MailSenderLike | null = null;
+  let sentAppender: SentFolderAppenderLike | null = null;
+  let savedToSentCount = 0;
+  let savedToSentFailed = 0;
+  let resolvedSentFolder = config.imapSentFolder || 'INBOX.Sent';
+  const shouldSaveToSent = Boolean(
+    !config.dryRun && config.saveToSent !== false && config.imapUser && config.imapPass
+  );
   const safeFromName = sanitizeHeaderValue(config.fromName, 120).replace(/"/g, "'");
   const fromHeader = safeFromName ? `"${safeFromName}" <${config.smtpUser}>` : config.smtpUser;
   const replyTo = config.replyTo && isValidEmail(config.replyTo) ? config.replyTo : undefined;
@@ -388,6 +438,9 @@ export async function runDailyAutomation(
         await transporter.verify();
         log(`SMTP connection verified for ${config.smtpUser}.`);
       }
+    }
+    if (shouldSaveToSent && selection.batch.length > 0) {
+      sentAppender = createSentAppender(config);
     }
 
     let failureStreak = 0;
@@ -404,16 +457,18 @@ export async function runDailyAutomation(
       }
 
       try {
-        const info = await transporter!.sendMail({
+        const sentDate = now();
+        const mailPayload = {
           from: fromHeader,
           to: lead.email,
           replyTo,
           subject: rendered.subject,
           text: rendered.text,
           html: rendered.html,
-        });
+        };
+        const info = await transporter!.sendMail(mailPayload);
 
-        const sentAt = now().toISOString();
+        const sentAt = sentDate.toISOString();
         state.sent[lead.email] = {
           sentAt,
           rowNumber: lead.rowNumber,
@@ -423,6 +478,26 @@ export async function runDailyAutomation(
         delete state.failed[lead.email];
         sentCount++;
         failureStreak = 0;
+
+        // Save copy into Hostinger's Sent folder via IMAP (non-fatal: never re-sends on append error)
+        if (sentAppender) {
+          try {
+            const rawMime = await buildRawSentMime({
+              ...mailPayload,
+              messageId: info.messageId || undefined,
+              date: sentDate,
+            });
+            resolvedSentFolder = await sentAppender.append(rawMime, sentDate);
+            savedToSentCount++;
+          } catch (appendErr: any) {
+            savedToSentFailed++;
+            log(
+              `Warning: sent to ${lead.email}, but could not save copy to Sent folder: ${
+                appendErr?.message || 'IMAP append failed'
+              }`
+            );
+          }
+        }
 
         sheetUpdates.push({
           rowNumber: lead.rowNumber,
@@ -480,6 +555,9 @@ export async function runDailyAutomation(
       }
     }
   } finally {
+    if (sentAppender) {
+      await sentAppender.close();
+    }
     // Always persist state on live runs (even if stopped midway or crashed)
     if (!config.dryRun) {
       saveStateAtomic(state, config.statePath);
@@ -512,6 +590,16 @@ export async function runDailyAutomation(
       : 'Skipped (dry run, read-only public sheet)';
   }
 
+  const sentFolderNote = config.dryRun
+    ? 'Skipped (dry run)'
+    : config.saveToSent === false
+    ? 'Disabled (SAVE_TO_SENT=false)'
+    : sentCount === 0
+    ? 'No new emails sent'
+    : savedToSentFailed > 0
+    ? `Saved ${savedToSentCount}/${sentCount} to ${resolvedSentFolder} (${savedToSentFailed} copy warnings)`
+    : `Saved ${savedToSentCount}/${sentCount} to ${resolvedSentFolder}`;
+
   const remainingLeads = Math.max(0, selection.totalEligible - sentCount);
   const summary: DailyAuditSummary = {
     dateIst,
@@ -532,6 +620,7 @@ export async function runDailyAutomation(
     remainingLeads,
     sheetUpdated,
     sheetUpdateNote,
+    sentFolderNote,
     stoppedEarlyReason,
     sampleErrors,
   };

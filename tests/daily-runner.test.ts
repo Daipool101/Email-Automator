@@ -22,7 +22,12 @@ import {
   columnIndexToLetter,
   parseCsvToLeads,
 } from '../scripts/googleSheets.ts';
-import { isBounceMessage, isOptOutReply, stripQuotedReplyText } from '../scripts/imapScanner.ts';
+import {
+  isBounceMessage,
+  isOptOutReply,
+  resolveSentFolderName,
+  stripQuotedReplyText,
+} from '../scripts/imapScanner.ts';
 import {
   type DailyRunnerConfig,
   formatIstDate,
@@ -496,3 +501,200 @@ test('Automatic ramp schedule: Week 1 (Days 1-7) = 300/day, Day 8+ = 490/day, ma
   assert.equal(override.effectiveLimit, 1);
   assert.match(override.schedulePhase, /Manual override/);
 });
+
+test('Sent folder resolution prefers explicit match, \\Sent specialUse, then INBOX.Sent fallback', () => {
+  assert.equal(
+    resolveSentFolderName([
+      { path: 'INBOX' },
+      { path: 'INBOX.Sent', specialUse: '\\Sent' },
+      { path: 'Sent' },
+    ]),
+    'INBOX.Sent'
+  );
+
+  assert.equal(
+    resolveSentFolderName([
+      { path: 'INBOX' },
+      { path: 'CustomSent', specialUse: '\\Sent' },
+      { path: 'INBOX.Sent' },
+    ]),
+    'CustomSent'
+  );
+
+  assert.equal(
+    resolveSentFolderName(
+      [
+        { path: 'INBOX' },
+        { path: 'INBOX.Sent', specialUse: '\\Sent' },
+        { path: 'Archive.Sent' },
+      ],
+      'archive.sent'
+    ),
+    'Archive.Sent'
+  );
+
+  assert.equal(
+    resolveSentFolderName([{ path: 'INBOX' }, { path: 'Sent Messages' }]),
+    'Sent Messages'
+  );
+
+  assert.equal(resolveSentFolderName([{ path: 'INBOX' }]), 'INBOX.Sent');
+});
+
+test('Sent folder IMAP sync: appends RFC 2822 copy for every live send, skips on dry-run & saveToSent=false, and is non-fatal on failure', async () => {
+  await withTempDir(async (dir) => {
+    const statePath = path.join(dir, 'state.json');
+    const auditCsvPath = path.join(dir, 'audit-log.csv');
+    const appendedMessages: Array<{ raw: string; date?: Date }> = [];
+    let appenderClosed = 0;
+
+    const baseConfig: DailyRunnerConfig = {
+      smtpHost: '127.0.0.1',
+      smtpPort: 465,
+      smtpUser: 'hello@getshortlisted.in',
+      smtpPass: 'pass',
+      fromName: 'Team GetShortlisted',
+      replyTo: 'hello@getshortlisted.in',
+      auditToEmail: 'founder@getshortlisted.in',
+      googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWx/edit',
+      imapEnabled: false,
+      imapHost: 'imap.hostinger.com',
+      imapPort: 993,
+      imapUser: 'hello@getshortlisted.in',
+      imapPass: 'pass',
+      imapDaysBack: 14,
+      saveToSent: true,
+      dailyLimit: 5,
+      explicitDailyLimitOverride: true,
+      week1DailyLimit: 300,
+      afterWeek1DailyLimit: 490,
+      warmupDays: 7,
+      minDelayMs: 0,
+      maxDelayMs: 0,
+      batchPauseEvery: 50,
+      batchPauseMs: 0,
+      maxFailureStreak: 5,
+      maxRetryAttempts: 3,
+      dryRun: false,
+      statePath,
+      auditCsvPath,
+    };
+
+    const makeSheet = (emails: Array<{ rowNumber: number; email: string; name: string }>) => ({
+      spreadsheetId: '1AbCdEfGhIjKlMnOpQrStUvWx',
+      tabName: 'Sheet1',
+      headers: ['Name', 'Email'],
+      rows: emails.map((e) => ({ ...e, fields: {} })),
+      mode: 'public_csv' as const,
+    });
+
+    // 1. Live send saves copies to INBOX.Sent & closes appender cleanly
+    let sentCounter = 0;
+    const okRun = await runDailyAutomation(baseConfig, {
+      createTransporter: async () => ({
+        async sendMail(mail) {
+          if (mail.to === 'founder@getshortlisted.in') return { messageId: '<audit@test>' };
+          sentCounter++;
+          return { messageId: `<msg-${sentCounter}@getshortlisted.in>` };
+        },
+      }),
+      createSentAppender: () => ({
+        async append(rawMime, date) {
+          appendedMessages.push({ raw: rawMime.toString('utf8'), date });
+          return 'INBOX.Sent';
+        },
+        async close() {
+          appenderClosed++;
+        },
+      }),
+      fetchSheet: async () =>
+        makeSheet([
+          { rowNumber: 2, email: 's1@example.com', name: 'Priya' },
+          { rowNumber: 3, email: 's2@example.com', name: 'Rahul' },
+        ]),
+      sleep: async () => {},
+      now: () => new Date('2026-12-24T10:30:00Z'),
+      log: () => {},
+    });
+
+    assert.equal(okRun.summary.sent, 2);
+    assert.equal(appendedMessages.length, 2);
+    assert.equal(appenderClosed, 1);
+    assert.match(appendedMessages[0].raw, /Message-ID:\s*<msg-1@getshortlisted\.in>/i);
+    assert.match(appendedMessages[0].raw, /To:\s*s1@example\.com/i);
+    assert.match(appendedMessages[0].raw, /Priya, are recruiters finding you on Naukri\?/);
+    assert.equal(okRun.summary.sentFolderNote, 'Saved 2/2 to INBOX.Sent');
+    assert.match(buildDailyAuditEmail(okRun.summary).text, /Saved 2\/2 to INBOX\.Sent/);
+
+    // 2. Non-fatal IMAP append failure must NOT mark email failed or trigger re-send
+    const warnLogs: string[] = [];
+    let failedRunAppenderClosed = 0;
+    const warnRun = await runDailyAutomation(baseConfig, {
+      createTransporter: async () => ({
+        async sendMail() {
+          return { messageId: '<msg-3@getshortlisted.in>' };
+        },
+      }),
+      createSentAppender: () => ({
+        async append() {
+          throw new Error('IMAP append temporarily unavailable');
+        },
+        async close() {
+          failedRunAppenderClosed++;
+        },
+      }),
+      fetchSheet: async () =>
+        makeSheet([{ rowNumber: 4, email: 's3@example.com', name: 'Meera' }]),
+      sleep: async () => {},
+      log: (m) => warnLogs.push(m),
+    });
+
+    assert.equal(warnRun.summary.sent, 1);
+    assert.equal(warnRun.summary.failed, 0);
+    assert.equal(failedRunAppenderClosed, 1);
+    assert.ok(loadState(statePath).sent['s3@example.com'], 's3 must stay locked as sent');
+    assert.match(warnRun.summary.sentFolderNote || '', /Saved 0\/1 to INBOX\.Sent \(1 copy warnings\)/);
+    assert.ok(warnLogs.some((l) => /could not save copy to Sent folder/i.test(l)));
+
+    // 3. saveToSent=false and dryRun=true must never open Sent appender
+    let unexpectedOpen = 0;
+    const disabledRun = await runDailyAutomation(
+      { ...baseConfig, saveToSent: false },
+      {
+        createTransporter: async () => ({
+          async sendMail() {
+            return { messageId: '<msg-4@getshortlisted.in>' };
+          },
+        }),
+        createSentAppender: () => {
+          unexpectedOpen++;
+          throw new Error('should not be called');
+        },
+        fetchSheet: async () =>
+          makeSheet([{ rowNumber: 5, email: 's4@example.com', name: 'Karan' }]),
+        sleep: async () => {},
+        log: () => {},
+      }
+    );
+    assert.equal(unexpectedOpen, 0);
+    assert.equal(disabledRun.summary.sent, 1);
+    assert.equal(disabledRun.summary.sentFolderNote, 'Disabled (SAVE_TO_SENT=false)');
+
+    const dryRun = await runDailyAutomation(
+      { ...baseConfig, dryRun: true },
+      {
+        createSentAppender: () => {
+          unexpectedOpen++;
+          throw new Error('should not be called');
+        },
+        fetchSheet: async () =>
+          makeSheet([{ rowNumber: 6, email: 's5@example.com', name: 'Zoya' }]),
+        sleep: async () => {},
+        log: () => {},
+      }
+    );
+    assert.equal(unexpectedOpen, 0);
+    assert.equal(dryRun.summary.sentFolderNote, 'Skipped (dry run)');
+  });
+});
+
