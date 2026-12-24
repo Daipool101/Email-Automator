@@ -6,6 +6,18 @@
       "rowNumber": 2,
       "name": "akash",
       "messageId": "<e033c83f-e200-1839-243e-ec3b49cee009@getshortlisted.in>"
+    },
+    "akash@cuddlesfoundation.com": {
+      "sentAt": "2026-12-24T13:27:07.107Z",
+      "rowNumber": 3,
+      "name": "Akash1",
+      "messageId": "<94d15cf9-6911-07f3-15ba-ba9c6c1384a7@getshortlisted.in>"
+    },
+    "jaiswalakash5033@gmail.com": {
+      "sentAt": "2026-12-24T13:27:11.812Z",
+      "rowNumber": 4,
+      "name": "Akash3",
+      "messageId": "<62e773e8-3261-1050-b920-e1c055fa297c@getshortlisted.in>"
     }
   },
   "bounced": {
@@ -50,6 +62,27 @@
       "skippedSuppressed": 0,
       "totalSentAllTime": 1,
       "remainingLeads": 2,
+      "sheetUpdated": false,
+      "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
+      "sampleErrors": []
+    },
+    {
+      "dateIst": "2026-12-24",
+      "runIso": "2026-12-24T13:27:02.730Z",
+      "mode": "LIVE",
+      "senderEmail": "hello@getshortlisted.in",
+      "dailyLimit": 3,
+      "schedulePhase": "Manual override (3/day)",
+      "totalSheetRows": 3,
+      "attempted": 2,
+      "sent": 2,
+      "failed": 0,
+      "newBounces": 0,
+      "newOptOuts": 0,
+      "skippedDuplicates": 1,
+      "skippedSuppressed": 0,
+      "totalSentAllTime": 3,
+      "remainingLeads": 0,
       "sheetUpdated": false,
       "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
       "sampleErrors": []
