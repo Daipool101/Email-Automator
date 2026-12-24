@@ -30,6 +30,24 @@
       "rowNumber": 3,
       "name": "Anamika",
       "messageId": "<667f23e1-5335-9ae0-f458-7bfcc5b6605b@getshortlisted.in>"
+    },
+    "www.sima20@yahoo.com": {
+      "sentAt": "2026-12-24T14:06:26.841Z",
+      "rowNumber": 4,
+      "name": "Sima",
+      "messageId": "<213af589-da18-035e-64ec-55adc25d4413@getshortlisted.in>"
+    },
+    "archana_122@rediffmail.com": {
+      "sentAt": "2026-12-24T14:06:33.410Z",
+      "rowNumber": 5,
+      "name": "Archana",
+      "messageId": "<f1945e1b-bf94-c841-66bc-ef792c39e65f@getshortlisted.in>"
+    },
+    "poussin.p@gmail.com": {
+      "sentAt": "2026-12-24T14:06:38.576Z",
+      "rowNumber": 6,
+      "name": "Poussin",
+      "messageId": "<c8266033-d09a-48d8-f5b7-1b332b04643c@getshortlisted.in>"
     }
   },
   "bounced": {
@@ -118,6 +136,28 @@
       "remainingLeads": 184292,
       "sheetUpdated": false,
       "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
+      "sampleErrors": []
+    },
+    {
+      "dateIst": "2026-12-24",
+      "runIso": "2026-12-24T14:06:20.366Z",
+      "mode": "LIVE",
+      "senderEmail": "hello@getshortlisted.in",
+      "dailyLimit": 3,
+      "schedulePhase": "Manual override (3/day)",
+      "totalSheetRows": 194962,
+      "attempted": 3,
+      "sent": 3,
+      "failed": 0,
+      "newBounces": 0,
+      "newOptOuts": 0,
+      "skippedDuplicates": 10666,
+      "skippedSuppressed": 4,
+      "totalSentAllTime": 8,
+      "remainingLeads": 184289,
+      "sheetUpdated": false,
+      "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
+      "sentFolderNote": "Saved 3/3 to INBOX.Sent",
       "sampleErrors": []
     }
   ]
