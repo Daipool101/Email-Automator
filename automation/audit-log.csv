@@ -1,1 +1,2 @@
 DateIST,Mode,DailyLimit,Attempted,Sent,Failed,NewBounces,NewOptOuts,SkippedDuplicates,SkippedSuppressed,TotalSentAllTime,RemainingLeads,SheetUpdated,StoppedEarlyReason
+2026-12-24,LIVE,1,1,1,0,4,0,0,0,1,2,false,

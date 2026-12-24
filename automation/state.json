@@ -1,8 +1,58 @@
 {
   "version": 1,
-  "sent": {},
-  "bounced": {},
+  "sent": {
+    "aksjai101@gmail.com": {
+      "sentAt": "2026-12-24T13:09:40.261Z",
+      "rowNumber": 2,
+      "name": "akash",
+      "messageId": "<e033c83f-e200-1839-243e-ec3b49cee009@getshortlisted.in>"
+    }
+  },
+  "bounced": {
+    "arunyadav2080@gmail.com": {
+      "detectedAt": "2026-12-23T17:27:44.000Z",
+      "category": "Mailbox Full",
+      "reason": "said: 452-4.2.2 The recipient's inbox is out of storage space. Please"
+    },
+    "tithimajumder@gmail.com": {
+      "detectedAt": "2026-12-23T17:29:08.000Z",
+      "category": "Mailbox Full",
+      "reason": "said: 452-4.2.2 The recipient's inbox is out of storage space. Please"
+    },
+    "sarithakishor7@gmail.com": {
+      "detectedAt": "2026-12-23T17:40:14.000Z",
+      "category": "Mailbox Full",
+      "reason": "alt1.gmail-smtp-in.l.google.com[142.250.101.27] said: 452-4.2.2 The"
+    },
+    "cadivyagupta@gmail.com": {
+      "detectedAt": "2026-12-23T17:49:16.000Z",
+      "category": "Mailbox Full",
+      "reason": "said: 452-4.2.2 The recipient's inbox is out of storage space. Please"
+    }
+  },
   "optedOut": {},
   "failed": {},
-  "dailyHistory": []
+  "dailyHistory": [
+    {
+      "dateIst": "2026-12-24",
+      "runIso": "2026-12-24T13:09:33.973Z",
+      "mode": "LIVE",
+      "senderEmail": "hello@getshortlisted.in",
+      "dailyLimit": 1,
+      "schedulePhase": "Manual override (1/day)",
+      "totalSheetRows": 3,
+      "attempted": 1,
+      "sent": 1,
+      "failed": 0,
+      "newBounces": 4,
+      "newOptOuts": 0,
+      "skippedDuplicates": 0,
+      "skippedSuppressed": 0,
+      "totalSentAllTime": 1,
+      "remainingLeads": 2,
+      "sheetUpdated": false,
+      "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
+      "sampleErrors": []
+    }
+  ]
 }
