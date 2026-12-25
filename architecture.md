@@ -178,7 +178,7 @@ Append-only daily CSV log:
 | `SMTP_USER` | `hello@getshortlisted.in` | Sender mailbox |
 | `SMTP_PASS` | *(Hostinger Third-Party App Password)* | SMTP auth password |
 | `GOOGLE_SHEET_URL` | `https://docs.google.com/spreadsheets/d/...` | Master lead sheet |
-| `AUDIT_TO_EMAIL` | `you@yourdomain.com` | Receives daily summary email |
+| `AUDIT_TO_EMAIL` | `you@yourdomain.com, cto@yourdomain.com` | Receives daily summary email (supports comma-separated list) |
 
 ### Optional Secrets
 | Secret | Purpose |

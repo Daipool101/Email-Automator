@@ -124,6 +124,20 @@ function parsePositiveInt(value: string | undefined, fallback: number, min = 0):
   return Math.max(min, Math.floor(num));
 }
 
+export function parseEmailList(raw: string | undefined): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  const valid: string[] = [];
+  for (const part of raw.split(/[,;\s]+/)) {
+    const cleaned = part.trim().toLowerCase();
+    if (cleaned && isValidEmail(cleaned) && !seen.has(cleaned)) {
+      seen.add(cleaned);
+      valid.push(cleaned);
+    }
+  }
+  return valid;
+}
+
 export function formatIstDate(date: Date): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
@@ -467,9 +481,10 @@ export async function runDailyAutomation(
   const safeFromName = sanitizeHeaderValue(config.fromName, 120).replace(/"/g, "'");
   const fromHeader = safeFromName ? `"${safeFromName}" <${config.smtpUser}>` : config.smtpUser;
   const replyTo = config.replyTo && isValidEmail(config.replyTo) ? config.replyTo : undefined;
+  const auditRecipients = parseEmailList(config.auditToEmail);
 
   try {
-    if (!config.dryRun && (selection.batch.length > 0 || isValidEmail(config.auditToEmail))) {
+    if (!config.dryRun && (selection.batch.length > 0 || auditRecipients.length > 0)) {
       transporter = await createTransporter(config);
       if (transporter.verify) {
         await transporter.verify();
@@ -683,16 +698,17 @@ export async function runDailyAutomation(
   const auditEmail = buildDailyAuditEmail(summary);
   if (config.dryRun) {
     log(`[DRY RUN] Audit summary subject: "${auditEmail.subject}"`);
-  } else if (transporter && isValidEmail(config.auditToEmail)) {
+  } else if (transporter && auditRecipients.length > 0) {
     try {
+      const toHeader = auditRecipients.join(', ');
       await transporter.sendMail({
         from: fromHeader,
-        to: config.auditToEmail,
+        to: toHeader,
         subject: auditEmail.subject,
         text: auditEmail.text,
         html: auditEmail.html,
       });
-      log(`Sent daily audit summary to ${config.auditToEmail}.`);
+      log(`Sent daily audit summary to ${toHeader}.`);
     } catch (err: any) {
       log(`Failed to send audit summary email: ${err?.message || 'unknown error'}`);
     }

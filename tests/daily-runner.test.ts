@@ -31,6 +31,7 @@ import {
 import {
   type DailyRunnerConfig,
   formatIstDate,
+  parseEmailList,
   resolveScheduledDailyLimit,
   runDailyAutomation,
 } from '../scripts/daily-runner.ts';
@@ -788,6 +789,69 @@ test('Backup cron guard: skips duplicate scheduled run on same IST day, runs aga
     await runDailyAutomation(baseConfig, depsFor('2026-12-26T10:23:00Z'));
     assert.equal(loadState(statePath).lastScheduledRunDateIst, '2026-12-26');
     assert.equal(sheetFetchCount, fetchesAfterPrimary + 1);
+  });
+});
+
+test('Multi-recipient AUDIT_TO_EMAIL: parses comma-separated emails, deduplicates, ignores invalid entries, and delivers to all', async () => {
+  assert.deepEqual(
+    parseEmailList(' founder@example.com, CTO@Example.com ; founder@example.com, bad-addr, ops@example.org '),
+    ['founder@example.com', 'cto@example.com', 'ops@example.org']
+  );
+  assert.deepEqual(parseEmailList(''), []);
+
+  await withTempDir(async (dir) => {
+    const sentTo: string[] = [];
+    await runDailyAutomation(
+      {
+        smtpHost: '127.0.0.1',
+        smtpPort: 465,
+        smtpUser: 'hello@getshortlisted.in',
+        smtpPass: 'pass',
+        fromName: 'Team GetShortlisted',
+        auditToEmail: 'owner@example.com, lead2@example.com',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWx/edit',
+        imapEnabled: false,
+        imapHost: 'imap.hostinger.com',
+        imapPort: 993,
+        imapUser: 'hello@getshortlisted.in',
+        imapPass: 'pass',
+        imapDaysBack: 14,
+        saveToSent: false,
+        dailyLimit: 5,
+        explicitDailyLimitOverride: true,
+        week1DailyLimit: 300,
+        afterWeek1DailyLimit: 490,
+        warmupDays: 7,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        batchPauseEvery: 50,
+        batchPauseMs: 0,
+        maxFailureStreak: 5,
+        maxRetryAttempts: 3,
+        dryRun: false,
+        statePath: path.join(dir, 'state.json'),
+        auditCsvPath: path.join(dir, 'audit-log.csv'),
+      },
+      {
+        createTransporter: async () => ({
+          async sendMail(mail) {
+            sentTo.push(mail.to);
+            return { messageId: `<id-${sentTo.length}@test>` };
+          },
+        }),
+        fetchSheet: async () => ({
+          spreadsheetId: '1AbCdEfGhIjKlMnOpQrStUvWx',
+          tabName: 'Sheet1',
+          headers: ['Name', 'Email'],
+          rows: [{ rowNumber: 2, email: 'prospect@example.com', name: 'Priya', fields: {} }],
+          mode: 'public_csv',
+        }),
+        sleep: async () => {},
+        log: () => {},
+      }
+    );
+
+    assert.deepEqual(sentTo, ['prospect@example.com', 'owner@example.com, lead2@example.com']);
   });
 });
 
