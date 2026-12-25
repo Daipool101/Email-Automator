@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "campaignStartDateIst": "2026-12-25",
+  "lastScheduledRunDateIst": "2026-12-25",
   "sent": {
     "aksjai101@gmail.com": {
       "sentAt": "2026-12-24T13:09:40.261Z",
@@ -48,6 +50,2056 @@
       "rowNumber": 6,
       "name": "Poussin",
       "messageId": "<c8266033-d09a-48d8-f5b7-1b332b04643c@getshortlisted.in>"
+    },
+    "emails4pawan@gmail.com": {
+      "sentAt": "2026-12-25T12:24:22.000Z",
+      "rowNumber": 0,
+      "messageId": "<a66b4d45-a3c1-5786-d6be-c7714564005e@getshortlisted.in>"
+    },
+    "divyanggor@gmail.com": {
+      "sentAt": "2026-12-25T12:24:28.000Z",
+      "rowNumber": 0,
+      "messageId": "<26cd9242-72a9-9f71-7271-c194926f47f2@getshortlisted.in>"
+    },
+    "akhilkumar17.1989@gmail.com": {
+      "sentAt": "2026-12-25T12:24:32.000Z",
+      "rowNumber": 0,
+      "messageId": "<4bd98e16-0f3e-4f46-c8cb-dac6d22aba03@getshortlisted.in>"
+    },
+    "varun261185@gmail.com": {
+      "sentAt": "2026-12-25T12:24:37.000Z",
+      "rowNumber": 0,
+      "messageId": "<2d76928c-1777-a84b-cb30-ac65606d10ee@getshortlisted.in>"
+    },
+    "yadnesh_81@yahoo.co.in": {
+      "sentAt": "2026-12-25T12:24:41.000Z",
+      "rowNumber": 0,
+      "messageId": "<147583d6-713a-4717-a216-c53b9724836f@getshortlisted.in>"
+    },
+    "rupeshbgs@gmail.com": {
+      "sentAt": "2026-12-25T12:24:46.000Z",
+      "rowNumber": 0,
+      "messageId": "<6245a3a2-4464-d852-ce30-cb537198db2a@getshortlisted.in>"
+    },
+    "shwetha.lavanya@gmail.com": {
+      "sentAt": "2026-12-25T12:24:50.000Z",
+      "rowNumber": 0,
+      "messageId": "<d2fbe912-08c1-4779-bf81-64c082283b87@getshortlisted.in>"
+    },
+    "ghannu934@gmail.com": {
+      "sentAt": "2026-12-25T12:24:55.000Z",
+      "rowNumber": 0,
+      "messageId": "<bfe534a5-4ce8-63ea-5e98-e340110e8cb9@getshortlisted.in>"
+    },
+    "shikhachaudhary641@gmail.com": {
+      "sentAt": "2026-12-25T12:25:01.000Z",
+      "rowNumber": 0,
+      "messageId": "<583bd000-c85b-945b-f41f-84c76da931d4@getshortlisted.in>"
+    },
+    "mailme.atripathi@rediffmail.com": {
+      "sentAt": "2026-12-25T12:25:05.000Z",
+      "rowNumber": 0,
+      "messageId": "<46000b6b-432b-fadf-9aaa-7b09ae6cf778@getshortlisted.in>"
+    },
+    "g.harikrishnan91@gmail.com": {
+      "sentAt": "2026-12-25T12:25:10.000Z",
+      "rowNumber": 0,
+      "messageId": "<9b292d47-d253-8f7f-6fb2-c3544c3b79d6@getshortlisted.in>"
+    },
+    "menon.keerthi1989@gmail.com": {
+      "sentAt": "2026-12-25T12:25:14.000Z",
+      "rowNumber": 0,
+      "messageId": "<8032e7ca-1100-1a39-f12c-a1a18dcfb72e@getshortlisted.in>"
+    },
+    "chaurasiyaprashant620@gmail.com": {
+      "sentAt": "2026-12-25T12:25:18.000Z",
+      "rowNumber": 0,
+      "messageId": "<fca96c6b-a3a5-3136-596e-58c9f24ef14f@getshortlisted.in>"
+    },
+    "victor.93.david@gmail.com": {
+      "sentAt": "2026-12-25T12:25:22.000Z",
+      "rowNumber": 0,
+      "messageId": "<1dca8feb-a88d-3e40-4562-b5e343a459b1@getshortlisted.in>"
+    },
+    "naziriya585@gmail.com": {
+      "sentAt": "2026-12-25T12:25:27.000Z",
+      "rowNumber": 0,
+      "messageId": "<39a1571e-376d-b710-673e-6a856173dc49@getshortlisted.in>"
+    },
+    "rohitletsbuybattery@gmail.com": {
+      "sentAt": "2026-12-25T12:25:31.000Z",
+      "rowNumber": 0,
+      "messageId": "<9b7fd4fc-21b2-23b6-96ba-76b8796b39af@getshortlisted.in>"
+    },
+    "prakash.saa66@gmail.com": {
+      "sentAt": "2026-12-25T12:25:36.000Z",
+      "rowNumber": 0,
+      "messageId": "<0f3026c8-4d5f-74fa-c642-1669d9e0125a@getshortlisted.in>"
+    },
+    "abhinavpassi3@gmail.com": {
+      "sentAt": "2026-12-25T12:25:40.000Z",
+      "rowNumber": 0,
+      "messageId": "<bad6c090-b2e6-6ed7-0a45-a068d4bf6449@getshortlisted.in>"
+    },
+    "shweta.makhloga@gmail.com": {
+      "sentAt": "2026-12-25T12:25:45.000Z",
+      "rowNumber": 0,
+      "messageId": "<efb87879-9dc5-d751-c3c5-14204da9c15c@getshortlisted.in>"
+    },
+    "roshan83.monu87@gmail.com": {
+      "sentAt": "2026-12-25T12:25:49.000Z",
+      "rowNumber": 0,
+      "messageId": "<f750249c-1487-62e7-9907-1de3ab3f05c0@getshortlisted.in>"
+    },
+    "cameghajais04@gmail.com": {
+      "sentAt": "2026-12-25T12:25:54.000Z",
+      "rowNumber": 0,
+      "messageId": "<4d3c6b9e-ab59-96c0-6572-54396d2dfe85@getshortlisted.in>"
+    },
+    "g16.chettiar@gmail.com": {
+      "sentAt": "2026-12-25T12:25:58.000Z",
+      "rowNumber": 0,
+      "messageId": "<e9442c79-b48d-fa58-c046-8832c89a071d@getshortlisted.in>"
+    },
+    "pavannaidukimidi@gmail.com": {
+      "sentAt": "2026-12-25T12:26:02.000Z",
+      "rowNumber": 0,
+      "messageId": "<b23fec64-f5c8-93e6-b73b-a1dea6a43e2f@getshortlisted.in>"
+    },
+    "dashsonali1991sarang@gmail.com": {
+      "sentAt": "2026-12-25T12:26:07.000Z",
+      "rowNumber": 0,
+      "messageId": "<4e8f1104-0228-116e-3b03-9ebcd556a4a9@getshortlisted.in>"
+    },
+    "abhay.bajpai90@gmail.com": {
+      "sentAt": "2026-12-25T12:26:11.000Z",
+      "rowNumber": 0,
+      "messageId": "<edd4137a-b854-d10b-fd4d-3f1f7f266386@getshortlisted.in>"
+    },
+    "anadiajay@gmail.com": {
+      "sentAt": "2026-12-25T12:26:15.000Z",
+      "rowNumber": 0,
+      "messageId": "<8d259b12-a65b-a303-a032-bdb1642583ea@getshortlisted.in>"
+    },
+    "anuragmehta65@gmail.com": {
+      "sentAt": "2026-12-25T12:26:20.000Z",
+      "rowNumber": 0,
+      "messageId": "<7de89cc3-3b0a-fd26-2937-006e1519859e@getshortlisted.in>"
+    },
+    "anjukapoor281@gmail.com": {
+      "sentAt": "2026-12-25T12:26:25.000Z",
+      "rowNumber": 0,
+      "messageId": "<38b75840-3d0a-0d29-f284-3e68b12048ad@getshortlisted.in>"
+    },
+    "patilnetra1998@gmail.com": {
+      "sentAt": "2026-12-25T12:26:30.000Z",
+      "rowNumber": 0,
+      "messageId": "<5e9f1963-1182-ab6f-2c71-cb2504a8e21f@getshortlisted.in>"
+    },
+    "rachna.s@live.com": {
+      "sentAt": "2026-12-25T12:26:34.000Z",
+      "rowNumber": 0,
+      "messageId": "<e916caf0-d165-e0ae-81ca-036a0c6be584@getshortlisted.in>"
+    },
+    "r.r.raghuvanshi@gmail.com": {
+      "sentAt": "2026-12-25T12:26:39.000Z",
+      "rowNumber": 0,
+      "messageId": "<75dbe396-b69c-6366-1a01-d859fec675ec@getshortlisted.in>"
+    },
+    "hema7nov@gmail.com": {
+      "sentAt": "2026-12-25T12:26:43.000Z",
+      "rowNumber": 0,
+      "messageId": "<86b656b2-bc05-da4b-cd22-df060a332597@getshortlisted.in>"
+    },
+    "kalyanigagare@gmail.com": {
+      "sentAt": "2026-12-25T12:26:47.000Z",
+      "rowNumber": 0,
+      "messageId": "<d0924284-5777-22b6-ed79-ee297935f3c6@getshortlisted.in>"
+    },
+    "spunamsharma@gmail.com": {
+      "sentAt": "2026-12-25T12:26:51.000Z",
+      "rowNumber": 0,
+      "messageId": "<da332257-7e93-fa60-55d9-3cf113594f76@getshortlisted.in>"
+    },
+    "yogeshsharma17484@gmail.com": {
+      "sentAt": "2026-12-25T12:26:55.000Z",
+      "rowNumber": 0,
+      "messageId": "<1401e2ef-b130-49b8-09e8-88f4e59dd76c@getshortlisted.in>"
+    },
+    "mohannaidu608@gmail.com": {
+      "sentAt": "2026-12-25T12:27:00.000Z",
+      "rowNumber": 0,
+      "messageId": "<db982cd5-3b74-12d0-aa0c-68ddc8733a7f@getshortlisted.in>"
+    },
+    "sharma.saunak01234@gmail.com": {
+      "sentAt": "2026-12-25T12:27:04.000Z",
+      "rowNumber": 0,
+      "messageId": "<3291534b-f752-9bcd-6813-f94731669996@getshortlisted.in>"
+    },
+    "varuntandon28@gmail.com": {
+      "sentAt": "2026-12-25T12:27:08.000Z",
+      "rowNumber": 0,
+      "messageId": "<c83d9e8b-4a76-56f7-76d1-7333604607d4@getshortlisted.in>"
+    },
+    "shankaranbindu2@gmail.com": {
+      "sentAt": "2026-12-25T12:27:13.000Z",
+      "rowNumber": 0,
+      "messageId": "<6231ee03-e2c7-1835-a551-603790738289@getshortlisted.in>"
+    },
+    "sunilkumarj@gmail.com": {
+      "sentAt": "2026-12-25T12:27:17.000Z",
+      "rowNumber": 0,
+      "messageId": "<20134df8-2698-a5d6-7285-133a3a1250f2@getshortlisted.in>"
+    },
+    "1pankajkpandey@gmail.com": {
+      "sentAt": "2026-12-25T12:27:22.000Z",
+      "rowNumber": 0,
+      "messageId": "<55acfdad-874a-a3f4-f8f1-8476238ddf48@getshortlisted.in>"
+    },
+    "arunpallithara@gmail.com": {
+      "sentAt": "2026-12-25T12:27:26.000Z",
+      "rowNumber": 0,
+      "messageId": "<f852081c-15ca-57ae-9ac0-232ac4d3290c@getshortlisted.in>"
+    },
+    "sadh.sunakshi@gmail.com": {
+      "sentAt": "2026-12-25T12:27:30.000Z",
+      "rowNumber": 0,
+      "messageId": "<d4c70f9f-6cf0-9ded-ef9c-8206a07362fc@getshortlisted.in>"
+    },
+    "shata.bhisha91@gmail.com": {
+      "sentAt": "2026-12-25T12:27:34.000Z",
+      "rowNumber": 0,
+      "messageId": "<078d9616-d9ef-afb0-8acd-a58cc788f428@getshortlisted.in>"
+    },
+    "swiftsamayal@gmail.com": {
+      "sentAt": "2026-12-25T12:27:39.000Z",
+      "rowNumber": 0,
+      "messageId": "<0d3fcf4e-9106-c1e8-57f9-b31f04c14d9a@getshortlisted.in>"
+    },
+    "pradeep.chugh09@gmail.com": {
+      "sentAt": "2026-12-25T12:27:43.000Z",
+      "rowNumber": 0,
+      "messageId": "<c0a7146b-516e-1791-9d68-6d8824be61e6@getshortlisted.in>"
+    },
+    "baruaanima37@gmail.com": {
+      "sentAt": "2026-12-25T12:27:46.000Z",
+      "rowNumber": 0,
+      "messageId": "<4a2b9df3-f0a9-9965-ad7b-091aef400796@getshortlisted.in>"
+    },
+    "preeti_interior@yahoo.com": {
+      "sentAt": "2026-12-25T12:27:50.000Z",
+      "rowNumber": 0,
+      "messageId": "<23d719bb-377e-a7a2-3228-529e23d3c1b5@getshortlisted.in>"
+    },
+    "rkchakia77@gmail.com": {
+      "sentAt": "2026-12-25T12:27:55.000Z",
+      "rowNumber": 0,
+      "messageId": "<3cad24d0-5baf-0b31-52fb-7e784054f7c4@getshortlisted.in>"
+    },
+    "jana.priya28@gmail.com": {
+      "sentAt": "2026-12-25T12:27:59.000Z",
+      "rowNumber": 0,
+      "messageId": "<3df3b365-50f3-6fc7-7bcf-bda381332258@getshortlisted.in>"
+    },
+    "heenarai30@gmail.com": {
+      "sentAt": "2026-12-25T12:48:17.167Z",
+      "rowNumber": 57,
+      "name": "Heena",
+      "messageId": "<bfd24577-5993-0423-b5a1-5e55cfc2dce9@getshortlisted.in>"
+    },
+    "swethasalomy@gmail.com": {
+      "sentAt": "2026-12-25T12:48:23.561Z",
+      "rowNumber": 58,
+      "name": "Swetha",
+      "messageId": "<bd800557-9cc0-484e-a77c-e904f1febdae@getshortlisted.in>"
+    },
+    "anand.javali@gmail.com": {
+      "sentAt": "2026-12-25T12:48:28.993Z",
+      "rowNumber": 59,
+      "name": "Anand",
+      "messageId": "<041ded2b-7c94-3c6e-1bb8-7ec1bfbec8a6@getshortlisted.in>"
+    },
+    "nindiyaparmar12@gmail.com": {
+      "sentAt": "2026-12-25T12:48:33.804Z",
+      "rowNumber": 60,
+      "name": "Nindiya",
+      "messageId": "<8839e7ac-189a-9967-72b8-b4ef853a3592@getshortlisted.in>"
+    },
+    "krsahil20022000@gmail.com": {
+      "sentAt": "2026-12-25T12:48:38.422Z",
+      "rowNumber": 61,
+      "name": "Kumar",
+      "messageId": "<5d88532b-091f-63e3-d89e-e478f98ff10d@getshortlisted.in>"
+    },
+    "jayruparel24@gmail.com": {
+      "sentAt": "2026-12-25T12:48:46.184Z",
+      "rowNumber": 62,
+      "name": "Jay",
+      "messageId": "<bac5e53d-4c6a-2fec-cbb5-1e8409a8185e@getshortlisted.in>"
+    },
+    "souvik8940@gmail.com": {
+      "sentAt": "2026-12-25T12:48:52.885Z",
+      "rowNumber": 63,
+      "name": "Souvik",
+      "messageId": "<562ae875-19d4-c66c-1fe4-d9407f4f2415@getshortlisted.in>"
+    },
+    "paraneetharans@gmail.com": {
+      "sentAt": "2026-12-25T12:48:57.606Z",
+      "rowNumber": 64,
+      "name": "Paraneetharan",
+      "messageId": "<2958904a-11da-b978-d15e-9d7df614abb2@getshortlisted.in>"
+    },
+    "singh.rmndrpl@gmail.com": {
+      "sentAt": "2026-12-25T12:49:08.764Z",
+      "rowNumber": 65,
+      "name": "Raminderpal",
+      "messageId": "<13b94e9f-9521-b7bf-707d-f794f88d5a7c@getshortlisted.in>"
+    },
+    "deepika.deepika88@gmail.com": {
+      "sentAt": "2026-12-25T12:49:13.627Z",
+      "rowNumber": 66,
+      "name": "Deepika",
+      "messageId": "<b3092a35-9c7e-d32e-b4dc-3acde5ecc603@getshortlisted.in>"
+    },
+    "alaknanda.mallam@gmail.com": {
+      "sentAt": "2026-12-25T12:49:21.217Z",
+      "rowNumber": 67,
+      "name": "Alaknanda",
+      "messageId": "<f3501ca1-b8a8-e284-4683-337e832d6bbc@getshortlisted.in>"
+    },
+    "s.panda1992@gmail.com": {
+      "sentAt": "2026-12-25T12:49:25.469Z",
+      "rowNumber": 68,
+      "name": "Sibani",
+      "messageId": "<42a91498-b1ac-1d47-2491-5d8b6310c106@getshortlisted.in>"
+    },
+    "sudiptadutta.bckv@gmail.com": {
+      "sentAt": "2026-12-25T12:49:30.730Z",
+      "rowNumber": 69,
+      "name": "Sudipta",
+      "messageId": "<4d29bcbe-5ce9-d04c-d76b-e28f99ff7f0d@getshortlisted.in>"
+    },
+    "bhadra.soumit@gmail.com": {
+      "sentAt": "2026-12-25T12:49:35.191Z",
+      "rowNumber": 70,
+      "name": "Soumit",
+      "messageId": "<38b22e24-55b2-3c86-1206-d7caa8258a8c@getshortlisted.in>"
+    },
+    "varunkumarracer@gmail.com": {
+      "sentAt": "2026-12-25T12:49:39.459Z",
+      "rowNumber": 71,
+      "name": "Varun",
+      "messageId": "<00980087-dd53-6e1c-d83b-39ae925951bc@getshortlisted.in>"
+    },
+    "atanu.das.1809@gmail.com": {
+      "sentAt": "2026-12-25T12:49:43.635Z",
+      "rowNumber": 72,
+      "name": "Atanu",
+      "messageId": "<f675757e-5c6e-3106-45f1-ddf53f423056@getshortlisted.in>"
+    },
+    "sharafeth@gmail.com": {
+      "sentAt": "2026-12-25T12:49:47.747Z",
+      "rowNumber": 73,
+      "name": "Md Sharafeth Thoufiq",
+      "messageId": "<6c6b6881-82c5-ffb4-0353-a0a863af8c86@getshortlisted.in>"
+    },
+    "altafhussain6692@icloud.com": {
+      "sentAt": "2026-12-25T12:49:51.533Z",
+      "rowNumber": 74,
+      "name": "Altaf",
+      "messageId": "<53ea654d-0fe6-be80-01e1-a38a8194d86c@getshortlisted.in>"
+    },
+    "mehtasuhas10@gmail.com": {
+      "sentAt": "2026-12-25T12:49:55.846Z",
+      "rowNumber": 75,
+      "name": "SUHAS",
+      "messageId": "<8536d962-7edd-b82f-1131-6b88e4ad51cb@getshortlisted.in>"
+    },
+    "dhirajtraders45@gmail.com": {
+      "sentAt": "2026-12-25T12:50:00.720Z",
+      "rowNumber": 76,
+      "name": "DHIRAJ",
+      "messageId": "<a058b22a-ae0c-5887-758d-f22ec235ebd1@getshortlisted.in>"
+    },
+    "saloni.marwah.21@gmail.com": {
+      "sentAt": "2026-12-25T12:50:05.481Z",
+      "rowNumber": 77,
+      "name": "Saloni",
+      "messageId": "<01ef0fe7-672b-4b17-4ae1-d89ac24f89d7@getshortlisted.in>"
+    },
+    "singhnehan0125@gmail.com": {
+      "sentAt": "2026-12-25T12:50:10.512Z",
+      "rowNumber": 78,
+      "name": "Saroj",
+      "messageId": "<845b950e-3c03-1a63-16ab-da599c9d81c2@getshortlisted.in>"
+    },
+    "girishkumar6@icloud.com": {
+      "sentAt": "2026-12-25T12:50:15.698Z",
+      "rowNumber": 79,
+      "name": "Girish Kumar",
+      "messageId": "<f9c88f61-4c53-7b38-b92c-b3882d5d0624@getshortlisted.in>"
+    },
+    "krrajsharma14@gmail.com": {
+      "sentAt": "2026-12-25T12:50:21.576Z",
+      "rowNumber": 80,
+      "name": "Raj",
+      "messageId": "<fca92e40-b9e3-f106-ae08-a3c9af1f8f03@getshortlisted.in>"
+    },
+    "satyendra.seth.bihar@gmail.com": {
+      "sentAt": "2026-12-25T12:50:25.422Z",
+      "rowNumber": 81,
+      "name": "Satyendra",
+      "messageId": "<1513345e-9105-40e4-1d2a-939daebd513b@getshortlisted.in>"
+    },
+    "inupoor@gmail.com": {
+      "sentAt": "2026-12-25T12:50:29.790Z",
+      "rowNumber": 82,
+      "name": "Nupoor",
+      "messageId": "<a45730e6-a287-989e-3c85-018077605c21@getshortlisted.in>"
+    },
+    "purbi.bsaha@gmail.com": {
+      "sentAt": "2026-12-25T12:50:33.475Z",
+      "rowNumber": 83,
+      "name": "Purbasha",
+      "messageId": "<fa215f21-1802-92f5-bf20-44bc34ab7d36@getshortlisted.in>"
+    },
+    "priyankagpj0501@gmail.com": {
+      "sentAt": "2026-12-25T12:50:37.684Z",
+      "rowNumber": 84,
+      "name": "priyanka",
+      "messageId": "<edf8b7e3-b2a7-e84a-e92c-7f2c402b6cd8@getshortlisted.in>"
+    },
+    "sandeepcheruku92@gmail.com": {
+      "sentAt": "2026-12-25T12:50:42.208Z",
+      "rowNumber": 85,
+      "name": "sandeep",
+      "messageId": "<a4916802-ea8c-7c3d-dbf4-5af17f50c512@getshortlisted.in>"
+    },
+    "digitalindiarcr@gmail.com": {
+      "sentAt": "2026-12-25T12:50:46.823Z",
+      "rowNumber": 86,
+      "name": "Shakeeb",
+      "messageId": "<59060371-a7eb-1e22-61ef-8d82b144dcbb@getshortlisted.in>"
+    },
+    "monikasatishjain@yahoo.com": {
+      "sentAt": "2026-12-25T12:50:51.676Z",
+      "rowNumber": 87,
+      "name": "Satish",
+      "messageId": "<07ceb807-363b-1567-7ded-06e4f85944fe@getshortlisted.in>"
+    },
+    "binesh.78548@gmail.com": {
+      "sentAt": "2026-12-25T12:50:55.779Z",
+      "rowNumber": 88,
+      "name": "Binesh",
+      "messageId": "<2431e5e5-6a15-471f-b774-40e3573676ad@getshortlisted.in>"
+    },
+    "sreeja_fun_18@yahoo.co.in": {
+      "sentAt": "2026-12-25T12:50:59.563Z",
+      "rowNumber": 89,
+      "name": "Sreeja",
+      "messageId": "<8f076fd1-9a89-5d42-7bf9-b5915cfaad2d@getshortlisted.in>"
+    },
+    "avtarbm@gmail.com": {
+      "sentAt": "2026-12-25T12:51:04.526Z",
+      "rowNumber": 90,
+      "name": "Ramavtar",
+      "messageId": "<4c442ecd-1961-0e54-fe5f-86bf25d4f5dc@getshortlisted.in>"
+    },
+    "pkumarsoft93@gmail.com": {
+      "sentAt": "2026-12-25T12:51:08.811Z",
+      "rowNumber": 91,
+      "name": "PRAVAS",
+      "messageId": "<83e295f7-1046-efce-4604-289e4a1ad8d3@getshortlisted.in>"
+    },
+    "kalyani.9nath@gmail.com": {
+      "sentAt": "2026-12-25T12:51:13.362Z",
+      "rowNumber": 92,
+      "name": "kalyani",
+      "messageId": "<37af1527-af4f-41cd-11d3-e6548f3443e3@getshortlisted.in>"
+    },
+    "tejaswi0880@gmail.com": {
+      "sentAt": "2026-12-25T12:51:17.264Z",
+      "rowNumber": 93,
+      "name": "Tejaswi",
+      "messageId": "<fc71c52a-f46a-3a43-dd07-cc96557bf72d@getshortlisted.in>"
+    },
+    "anudeep1502@gmail.com": {
+      "sentAt": "2026-12-25T12:51:24.763Z",
+      "rowNumber": 94,
+      "name": "Anudeep",
+      "messageId": "<f2c26cf7-37b0-4e87-8014-351a362a0797@getshortlisted.in>"
+    },
+    "pathakniwas@hotmail.com": {
+      "sentAt": "2026-12-25T12:51:28.902Z",
+      "rowNumber": 95,
+      "name": "Rajesh",
+      "messageId": "<fec772a2-5a15-a758-8aa4-4de30c5b0254@getshortlisted.in>"
+    },
+    "monikavara48@gmail.com": {
+      "sentAt": "2026-12-25T12:51:41.051Z",
+      "rowNumber": 96,
+      "name": "Monika",
+      "messageId": "<b3ee461d-a4db-4743-e172-b76f1abc42a1@getshortlisted.in>"
+    },
+    "asmitarocks@gmail.com": {
+      "sentAt": "2026-12-25T12:51:45.208Z",
+      "rowNumber": 97,
+      "name": "Asmita",
+      "messageId": "<04ff4299-cb7a-7347-1709-a6e8a5db4435@getshortlisted.in>"
+    },
+    "suhailsiddiqui0077@gmail.com": {
+      "sentAt": "2026-12-25T12:51:49.384Z",
+      "rowNumber": 98,
+      "name": "Sohail",
+      "messageId": "<0258fc42-08f6-f9ae-bf3f-8fe60e49aaa7@getshortlisted.in>"
+    },
+    "binithajacob6184@gmail.com": {
+      "sentAt": "2026-12-25T12:51:53.207Z",
+      "rowNumber": 99,
+      "name": "Binitha",
+      "messageId": "<21461526-87d1-6450-b348-bfb8fa0a4fb2@getshortlisted.in>"
+    },
+    "dr.jrk88@gmail.com": {
+      "sentAt": "2026-12-25T12:51:57.152Z",
+      "rowNumber": 100,
+      "name": "Rajkumari",
+      "messageId": "<6748d414-db8a-8143-7034-0365093dd09c@getshortlisted.in>"
+    },
+    "7971mayank@gmail.com": {
+      "sentAt": "2026-12-25T12:52:01.284Z",
+      "rowNumber": 101,
+      "name": "Shweta",
+      "messageId": "<e1616a0d-6a85-6485-0081-8deba27e0ff9@getshortlisted.in>"
+    },
+    "selvamb266@gmail.com": {
+      "sentAt": "2026-12-25T12:52:05.971Z",
+      "rowNumber": 102,
+      "name": "Selvam",
+      "messageId": "<a3a160fb-1d75-6c96-b86b-5aa85f14470d@getshortlisted.in>"
+    },
+    "vmsmidc@gmail.com": {
+      "sentAt": "2026-12-25T12:52:11.196Z",
+      "rowNumber": 103,
+      "name": "Rakesh",
+      "messageId": "<656e005b-4349-54fa-2363-201dcb0bb165@getshortlisted.in>"
+    },
+    "prajwalk2011@gmail.com": {
+      "sentAt": "2026-12-25T12:52:16.171Z",
+      "rowNumber": 104,
+      "name": "Prajwal",
+      "messageId": "<a00f16b7-efc8-cb77-f970-dda1947d3287@getshortlisted.in>"
+    },
+    "rashmiagarwal0603@gmail.com": {
+      "sentAt": "2026-12-25T12:52:20.635Z",
+      "rowNumber": 105,
+      "name": "Rashmi",
+      "messageId": "<52e79816-ece7-5478-78d8-77fcd2bffa8b@getshortlisted.in>"
+    },
+    "mrunalmatrix@gmail.com": {
+      "sentAt": "2026-12-25T12:52:25.187Z",
+      "rowNumber": 106,
+      "name": "Mrunnal",
+      "messageId": "<0885b9f4-ea6b-07f8-080e-ae50f29ee2fa@getshortlisted.in>"
+    },
+    "arunahandique@gmail.com": {
+      "sentAt": "2026-12-25T12:54:26.822Z",
+      "rowNumber": 107,
+      "name": "Aruna",
+      "messageId": "<206bfe8a-239d-2cb4-c989-1469e415acc2@getshortlisted.in>"
+    },
+    "srasheed9920@gmail.com": {
+      "sentAt": "2026-12-25T12:54:33.471Z",
+      "rowNumber": 108,
+      "name": "shania",
+      "messageId": "<4d36d204-76bd-e8a5-f97a-8c29297736d5@getshortlisted.in>"
+    },
+    "yashikagarwal@gmail.com": {
+      "sentAt": "2026-12-25T12:54:37.634Z",
+      "rowNumber": 109,
+      "name": "Yashika",
+      "messageId": "<f4e80bf7-f224-41dc-c2e5-fa0b0e079842@getshortlisted.in>"
+    },
+    "nidhitewari21@gmail.com": {
+      "sentAt": "2026-12-25T12:54:41.713Z",
+      "rowNumber": 110,
+      "name": "Nidhi",
+      "messageId": "<7815dce8-c0e9-0e6e-344b-f47b3c491941@getshortlisted.in>"
+    },
+    "avi.program@gmail.com": {
+      "sentAt": "2026-12-25T12:54:47.367Z",
+      "rowNumber": 111,
+      "name": "Abhinav",
+      "messageId": "<4e25f942-0375-2b58-1960-9b0666509581@getshortlisted.in>"
+    },
+    "vigneshpillaaitycoon@gmail.com": {
+      "sentAt": "2026-12-25T12:54:51.698Z",
+      "rowNumber": 112,
+      "name": "Vignesh",
+      "messageId": "<20948b0d-56ed-605f-be99-a35650a53a76@getshortlisted.in>"
+    },
+    "ravichanderan.g@gmail.com": {
+      "sentAt": "2026-12-25T12:54:56.368Z",
+      "rowNumber": 113,
+      "name": "Ravichanderan",
+      "messageId": "<d4ea6fb3-f44c-4fb9-5e56-d13c83b38320@getshortlisted.in>"
+    },
+    "mangesh722@yahoo.com": {
+      "sentAt": "2026-12-25T12:55:09.893Z",
+      "rowNumber": 114,
+      "name": "mangesh",
+      "messageId": "<05e767a8-8b21-a042-0de1-8865b7d5dce1@getshortlisted.in>"
+    },
+    "padmavathireddy.3@gmail.com": {
+      "sentAt": "2026-12-25T12:55:14.683Z",
+      "rowNumber": 115,
+      "name": "T",
+      "messageId": "<087b5c92-650c-71fa-a492-5e236cf8fe92@getshortlisted.in>"
+    },
+    "lovishs095@gmail.com": {
+      "sentAt": "2026-12-25T12:55:18.710Z",
+      "rowNumber": 116,
+      "name": "Lovish",
+      "messageId": "<aeee7ac9-03c9-4626-6e2d-0a9f2ecdc37e@getshortlisted.in>"
+    },
+    "jaiswal.ak@gmail.com": {
+      "sentAt": "2026-12-25T12:55:30.683Z",
+      "rowNumber": 117,
+      "name": "AJAY",
+      "messageId": "<0d4a1bdc-54e7-f820-cd87-928fbe46f999@getshortlisted.in>"
+    },
+    "nagendrachaturvedi7@gmail.com": {
+      "sentAt": "2026-12-25T12:55:35.411Z",
+      "rowNumber": 118,
+      "name": "NAGENDRA",
+      "messageId": "<d74699cf-b30f-579a-82a1-dd8bfb6d3ad8@getshortlisted.in>"
+    },
+    "sajeshccl@gmail.com": {
+      "sentAt": "2026-12-25T12:55:39.237Z",
+      "rowNumber": 119,
+      "name": "Sajesh",
+      "messageId": "<eb33d5cc-10c4-879f-235b-3d369683c39d@getshortlisted.in>"
+    },
+    "nanditashetti@gmail.com": {
+      "sentAt": "2026-12-25T12:55:43.493Z",
+      "rowNumber": 120,
+      "name": "Nandita",
+      "messageId": "<ced1ed23-bea9-b9ac-2116-8cb4fe45c0a0@getshortlisted.in>"
+    },
+    "tharun.kalikiri@gmail.com": {
+      "sentAt": "2026-12-25T12:55:47.214Z",
+      "rowNumber": 121,
+      "name": "Tharun",
+      "messageId": "<d76e7459-8652-87f1-f58e-9d429761d3a8@getshortlisted.in>"
+    },
+    "drsamantasanjukta@gmail.com": {
+      "sentAt": "2026-12-25T12:55:51.520Z",
+      "rowNumber": 122,
+      "name": "Sanjukta",
+      "messageId": "<389298af-bd23-20e5-fe02-92c2088cdefe@getshortlisted.in>"
+    },
+    "kdprasad012@gmail.com": {
+      "sentAt": "2026-12-25T12:55:56.783Z",
+      "rowNumber": 123,
+      "name": "Prasad",
+      "messageId": "<183a11dc-13d5-548f-e01a-2993d0fffe73@getshortlisted.in>"
+    },
+    "syam.pradhan@gmail.com": {
+      "sentAt": "2026-12-25T12:56:01.034Z",
+      "rowNumber": 124,
+      "name": "Syam",
+      "messageId": "<ce11cc7b-fcae-0736-9e38-ca25c698b26f@getshortlisted.in>"
+    },
+    "urvaiz@gmail.com": {
+      "sentAt": "2026-12-25T12:56:05.622Z",
+      "rowNumber": 125,
+      "name": "Urvaiz",
+      "messageId": "<5ee64faa-434a-0b32-875b-94b1cc629607@getshortlisted.in>"
+    },
+    "shivakanth9999@gmail.com": {
+      "sentAt": "2026-12-25T12:56:09.835Z",
+      "rowNumber": 126,
+      "name": "shivakanth",
+      "messageId": "<05ea23a9-91a1-b6d2-7400-a6307d1688a8@getshortlisted.in>"
+    },
+    "preeyanka29@gmail.com": {
+      "sentAt": "2026-12-25T12:56:14.322Z",
+      "rowNumber": 127,
+      "name": "Priyanka",
+      "messageId": "<80bfd40f-54f7-bcf3-26f1-38d87f361e8a@getshortlisted.in>"
+    },
+    "adil8088@gmail.com": {
+      "sentAt": "2026-12-25T12:56:18.916Z",
+      "rowNumber": 128,
+      "name": "Adil",
+      "messageId": "<d95b60ae-aac1-f5c1-3d5f-4dedd056111f@getshortlisted.in>"
+    },
+    "jcnaidu@gmail.com": {
+      "sentAt": "2026-12-25T12:56:22.675Z",
+      "rowNumber": 129,
+      "name": "jayachandra",
+      "messageId": "<e6e214a2-ff6e-321b-510d-1735c064d39f@getshortlisted.in>"
+    },
+    "amita.annie@gmail.com": {
+      "sentAt": "2026-12-25T12:56:26.554Z",
+      "rowNumber": 130,
+      "name": "Amita",
+      "messageId": "<c1b605b2-5bc1-fe4b-fb5b-64286e5b9503@getshortlisted.in>"
+    },
+    "rojalin.pattnaik89@gmail.com": {
+      "sentAt": "2026-12-25T12:56:30.371Z",
+      "rowNumber": 131,
+      "name": "Rojalin",
+      "messageId": "<8d65d34d-0168-5efc-3a3a-5abd59728296@getshortlisted.in>"
+    },
+    "ayushpundir121996@gmail.com": {
+      "sentAt": "2026-12-25T12:56:34.078Z",
+      "rowNumber": 132,
+      "name": "Ayush",
+      "messageId": "<f7888a22-faa6-fc92-8562-31500a40de3f@getshortlisted.in>"
+    },
+    "naseerhussain.patel@gmail.com": {
+      "sentAt": "2026-12-25T12:56:38.581Z",
+      "rowNumber": 133,
+      "name": "naseer",
+      "messageId": "<97525efd-5fdf-fe8e-ac94-9027a95c58be@getshortlisted.in>"
+    },
+    "vpsc126@gmail.com": {
+      "sentAt": "2026-12-25T12:56:42.600Z",
+      "rowNumber": 134,
+      "name": "Gajendra",
+      "messageId": "<b8e94216-6d23-7227-5e1a-a59863b03404@getshortlisted.in>"
+    },
+    "skpoddar.ifa@gmail.com": {
+      "sentAt": "2026-12-25T12:56:46.619Z",
+      "rowNumber": 135,
+      "name": "Swapan Kumar",
+      "messageId": "<c0f0ecfc-b104-3513-decc-7770a0079724@getshortlisted.in>"
+    },
+    "somasekhar.vit@gmail.com": {
+      "sentAt": "2026-12-25T12:56:50.775Z",
+      "rowNumber": 136,
+      "name": "Soma",
+      "messageId": "<bfe078cc-4712-8392-0452-bff1f8568491@getshortlisted.in>"
+    },
+    "caprashantgupta1985@gmail.com": {
+      "sentAt": "2026-12-25T12:56:55.018Z",
+      "rowNumber": 137,
+      "name": "Prashant",
+      "messageId": "<661fd5ef-390f-74b2-569b-34938051ea7b@getshortlisted.in>"
+    },
+    "sachin.dalal817@gmail.com": {
+      "sentAt": "2026-12-25T12:56:59.684Z",
+      "rowNumber": 138,
+      "name": "Sachin",
+      "messageId": "<6c293b41-63a3-5380-69ce-09faf6bf7019@getshortlisted.in>"
+    },
+    "thedeveka@gmail.com": {
+      "sentAt": "2026-12-25T12:57:04.193Z",
+      "rowNumber": 139,
+      "name": "Deveka",
+      "messageId": "<a0c3db00-a615-b902-fb1b-d33e78c1d95d@getshortlisted.in>"
+    },
+    "fmd156996@gmail.com": {
+      "sentAt": "2026-12-25T12:57:08.393Z",
+      "rowNumber": 140,
+      "name": "Mohammad",
+      "messageId": "<ac6e5037-1f63-8cce-1530-c307f7811d59@getshortlisted.in>"
+    },
+    "shetesudhir4@gmail.com": {
+      "sentAt": "2026-12-25T12:57:13.110Z",
+      "rowNumber": 141,
+      "name": "Sudhir",
+      "messageId": "<dd2a79e9-ffa3-dd70-bcb2-b68a4bcbba77@getshortlisted.in>"
+    },
+    "sudarshan13071973@gmail.com": {
+      "sentAt": "2026-12-25T12:57:32.706Z",
+      "rowNumber": 142,
+      "name": "Sudarshan",
+      "messageId": "<1a0e0a12-d5d0-d443-d020-3951bca206d6@getshortlisted.in>"
+    },
+    "shreyash.remma@gmail.com": {
+      "sentAt": "2026-12-25T12:57:37.505Z",
+      "rowNumber": 143,
+      "name": "Shreya",
+      "messageId": "<685a4837-1d8a-4b6c-ffb1-0051927d5d91@getshortlisted.in>"
+    },
+    "anonyleet@gmail.com": {
+      "sentAt": "2026-12-25T12:57:41.794Z",
+      "rowNumber": 144,
+      "name": "nitesh",
+      "messageId": "<c2e3e255-62a5-f502-85ae-0fbfa01bbae4@getshortlisted.in>"
+    },
+    "veerdesai7788@gmail.com": {
+      "sentAt": "2026-12-25T12:57:46.957Z",
+      "rowNumber": 145,
+      "name": "veer",
+      "messageId": "<6aeeffa8-2e70-bde7-d9f4-8ace937052c0@getshortlisted.in>"
+    },
+    "vandana.rana84@gmail.com": {
+      "sentAt": "2026-12-25T12:57:51.393Z",
+      "rowNumber": 146,
+      "name": "Vandana",
+      "messageId": "<39206795-1978-3ba1-5ff1-2956855f8b46@getshortlisted.in>"
+    },
+    "diya.sharmacute@gmail.com": {
+      "sentAt": "2026-12-25T12:57:55.783Z",
+      "rowNumber": 147,
+      "name": "Dheeru",
+      "messageId": "<09db32a9-ebb1-9ee4-09b0-526483e363bf@getshortlisted.in>"
+    },
+    "uccsrishtiyadav@gmail.com": {
+      "sentAt": "2026-12-25T12:58:01.035Z",
+      "rowNumber": 148,
+      "name": "Srishti",
+      "messageId": "<8c47be9a-1893-6459-4b73-157225dd9d33@getshortlisted.in>"
+    },
+    "ashish2016@gmail.com": {
+      "sentAt": "2026-12-25T12:58:05.589Z",
+      "rowNumber": 149,
+      "name": "Ashish Kumar",
+      "messageId": "<3d408e0b-68de-fbdc-1ca3-5ea3239cf66d@getshortlisted.in>"
+    },
+    "priya6681@gmail.com": {
+      "sentAt": "2026-12-25T12:58:10.737Z",
+      "rowNumber": 150,
+      "name": "Priya",
+      "messageId": "<303d1467-3424-0f08-9b2a-dae6e43dd9f9@getshortlisted.in>"
+    },
+    "shamyuktha.jb@gmail.com": {
+      "sentAt": "2026-12-25T12:58:15.738Z",
+      "rowNumber": 151,
+      "name": "Shamyuktha",
+      "messageId": "<5d44ac42-6af5-51f0-b2cf-55bf45a43d63@getshortlisted.in>"
+    },
+    "kbeeji@gmail.com": {
+      "sentAt": "2026-12-25T12:58:19.610Z",
+      "rowNumber": 152,
+      "name": "Beeji",
+      "messageId": "<a3cd5960-68ec-2f75-5d40-64ac18c9c5c3@getshortlisted.in>"
+    },
+    "abdullahashem90@gmail.com": {
+      "sentAt": "2026-12-25T12:58:24.140Z",
+      "rowNumber": 153,
+      "name": "Abdulla",
+      "messageId": "<56a6872e-c86a-85ef-e639-7e63a2f0a0ff@getshortlisted.in>"
+    },
+    "gitanjalinayakk@gmail.com": {
+      "sentAt": "2026-12-25T12:58:28.797Z",
+      "rowNumber": 154,
+      "name": "Gitanjali",
+      "messageId": "<a2aef839-25a0-4b25-4d21-60110ab9ce2e@getshortlisted.in>"
+    },
+    "shiwanikumaricclgrd12a@gmail.com": {
+      "sentAt": "2026-12-25T12:58:33.250Z",
+      "rowNumber": 155,
+      "name": "Shiwani",
+      "messageId": "<0baccbe2-cfce-09b2-e9ab-49231aab94a0@getshortlisted.in>"
+    },
+    "iravajpai@gmail.com": {
+      "sentAt": "2026-12-25T12:58:37.321Z",
+      "rowNumber": 156,
+      "name": "Ira",
+      "messageId": "<96c88ebe-c1a7-4bbe-106c-2000740aa2ef@getshortlisted.in>"
+    },
+    "kratisingh.0803@gmail.com": {
+      "sentAt": "2026-12-25T13:00:38.603Z",
+      "rowNumber": 157,
+      "name": "Krati",
+      "messageId": "<db8bca20-7445-94e1-4429-a8b74ed7d52e@getshortlisted.in>"
+    },
+    "roshnaramesh10@gmail.com": {
+      "sentAt": "2026-12-25T13:00:44.974Z",
+      "rowNumber": 158,
+      "name": "Roshna",
+      "messageId": "<7befa4b9-c353-0872-2318-92138ef75020@getshortlisted.in>"
+    },
+    "ruby_maggi@yahoo.co.in": {
+      "sentAt": "2026-12-25T13:00:49.644Z",
+      "rowNumber": 159,
+      "name": "Margret",
+      "messageId": "<b9c88894-502e-7311-a95f-e597857e4fec@getshortlisted.in>"
+    },
+    "monicarroy@gmail.com": {
+      "sentAt": "2026-12-25T13:00:54.381Z",
+      "rowNumber": 160,
+      "name": "Monica",
+      "messageId": "<1ad3cdb8-5dc1-bd07-34b9-ae509f163fc4@getshortlisted.in>"
+    },
+    "srivastava.vinayshankar@gmail.com": {
+      "sentAt": "2026-12-25T13:00:58.389Z",
+      "rowNumber": 161,
+      "name": "VINAY",
+      "messageId": "<7b7747f8-3626-cb5e-2132-ae1fd02d4184@getshortlisted.in>"
+    },
+    "asvnair111@gmail.com": {
+      "sentAt": "2026-12-25T13:01:03.054Z",
+      "rowNumber": 162,
+      "name": "Akhilesh",
+      "messageId": "<66602bf6-484e-372b-9720-e3702183c40c@getshortlisted.in>"
+    },
+    "ravalkamlesh0251@gmail.com": {
+      "sentAt": "2026-12-25T13:01:07.393Z",
+      "rowNumber": 163,
+      "name": "raval",
+      "messageId": "<88e56639-275a-762e-a3c9-2b9d5cb21a15@getshortlisted.in>"
+    },
+    "shalu7347@gmail.com": {
+      "sentAt": "2026-12-25T13:01:12.263Z",
+      "rowNumber": 164,
+      "name": "Shalu",
+      "messageId": "<99aae7b8-3b21-a042-5834-b9d4b808a480@getshortlisted.in>"
+    },
+    "chauhanadarsh@gmail.com": {
+      "sentAt": "2026-12-25T13:01:16.495Z",
+      "rowNumber": 165,
+      "name": "Adarsh",
+      "messageId": "<ca4c53ae-57ed-f976-2b17-4df11a3b70c1@getshortlisted.in>"
+    },
+    "sachin_agrawal@hotmail.com": {
+      "sentAt": "2026-12-25T13:01:21.390Z",
+      "rowNumber": 166,
+      "name": "Sachin",
+      "messageId": "<594ae41a-04bf-11e8-8fc9-0d1439a465ce@getshortlisted.in>"
+    },
+    "ajaykumarsahu109@gmail.com": {
+      "sentAt": "2026-12-25T13:01:26.615Z",
+      "rowNumber": 167,
+      "name": "Ajay",
+      "messageId": "<b3e6f4bd-c427-20e5-980b-6d0e703d681d@getshortlisted.in>"
+    },
+    "gswarn.15@gmail.com": {
+      "sentAt": "2026-12-25T13:01:31.450Z",
+      "rowNumber": 168,
+      "name": "Aruna",
+      "messageId": "<9341db4b-da07-135a-eb10-6ad8b903563b@getshortlisted.in>"
+    },
+    "shweta.pasi@gmail.com": {
+      "sentAt": "2026-12-25T13:01:49.463Z",
+      "rowNumber": 169,
+      "name": "shweta",
+      "messageId": "<a89966b3-2398-86ea-bbe8-588502f39a83@getshortlisted.in>"
+    },
+    "hunjan.gurpreet@gmail.com": {
+      "sentAt": "2026-12-25T13:01:53.601Z",
+      "rowNumber": 170,
+      "name": "GURPREET SINGH",
+      "messageId": "<a02240b0-056b-103d-bfd4-ed78c2400a24@getshortlisted.in>"
+    },
+    "ashwanikaushik0408@yahoo.in": {
+      "sentAt": "2026-12-25T13:01:57.532Z",
+      "rowNumber": 171,
+      "name": "Ashwani",
+      "messageId": "<55e0a9d9-e27f-9610-2811-59c134f66e71@getshortlisted.in>"
+    },
+    "dasmonali1819@gmail.com": {
+      "sentAt": "2026-12-25T13:02:02.791Z",
+      "rowNumber": 172,
+      "name": "Monali",
+      "messageId": "<63e6867c-c227-1309-8ca5-fa0001a48ea6@getshortlisted.in>"
+    },
+    "rkbokaro@gmail.com": {
+      "sentAt": "2026-12-25T13:02:06.638Z",
+      "rowNumber": 173,
+      "name": "Randhir",
+      "messageId": "<d23afc22-d727-3339-2a70-06aabe79178a@getshortlisted.in>"
+    },
+    "siddu4one@gmail.com": {
+      "sentAt": "2026-12-25T13:02:10.991Z",
+      "rowNumber": 174,
+      "name": "Revansiddappa",
+      "messageId": "<cdcd2a96-9037-55ab-a72c-b06bd4a51505@getshortlisted.in>"
+    },
+    "zamansamina01@gmail.com": {
+      "sentAt": "2026-12-25T13:02:15.429Z",
+      "rowNumber": 175,
+      "name": "Samina",
+      "messageId": "<7548f36f-a364-80bc-c3b0-33491e05a187@getshortlisted.in>"
+    },
+    "verma.hemant5965@gmail.com": {
+      "sentAt": "2026-12-25T13:02:19.377Z",
+      "rowNumber": 176,
+      "name": "Hemant",
+      "messageId": "<dd56b236-4077-3e20-116f-05c4a4db4240@getshortlisted.in>"
+    },
+    "asmitaprb@gmail.com": {
+      "sentAt": "2026-12-25T13:02:23.166Z",
+      "rowNumber": 177,
+      "name": "Asmita",
+      "messageId": "<3e8d9437-013d-98b7-9838-d6d30399e029@getshortlisted.in>"
+    },
+    "kinnal123@gmail.com": {
+      "sentAt": "2026-12-25T13:02:27.861Z",
+      "rowNumber": 178,
+      "name": "Kinnal",
+      "messageId": "<c52104bc-52ac-8857-9695-5f2e39cd8120@getshortlisted.in>"
+    },
+    "dr.dkvaishnav@gmail.com": {
+      "sentAt": "2026-12-25T13:02:31.594Z",
+      "rowNumber": 179,
+      "name": "Deepak",
+      "messageId": "<4e703ae6-a27d-134d-5fe1-6b59fe833ca4@getshortlisted.in>"
+    },
+    "raunaksingh321@gmail.com": {
+      "sentAt": "2026-12-25T13:02:36.419Z",
+      "rowNumber": 180,
+      "name": "Raunak Kumar",
+      "messageId": "<ce76109b-a7f0-6354-842c-12f0c4131c6c@getshortlisted.in>"
+    },
+    "megha9855@gmail.com": {
+      "sentAt": "2026-12-25T13:02:40.145Z",
+      "rowNumber": 181,
+      "name": "Meghana",
+      "messageId": "<2389842e-3d24-3779-5574-5d79f6447960@getshortlisted.in>"
+    },
+    "shelly.cs.agrawal@gmail.com": {
+      "sentAt": "2026-12-25T13:02:45.145Z",
+      "rowNumber": 182,
+      "name": "Shelly",
+      "messageId": "<14133552-9b24-ad9b-817e-1762f46f061c@getshortlisted.in>"
+    },
+    "ramyanishad13@gmail.com": {
+      "sentAt": "2026-12-25T13:02:49.335Z",
+      "rowNumber": 183,
+      "name": "Ramya",
+      "messageId": "<56924666-b260-42ac-46ba-eed56aa27ce0@getshortlisted.in>"
+    },
+    "shagufta97860@gmail.com": {
+      "sentAt": "2026-12-25T13:02:54.085Z",
+      "rowNumber": 184,
+      "name": "Shagufta",
+      "messageId": "<51769465-97c4-c347-1940-92af2351a5a7@getshortlisted.in>"
+    },
+    "vipy_always4u@yahoo.co.in": {
+      "sentAt": "2026-12-25T13:02:58.021Z",
+      "rowNumber": 185,
+      "name": "Vipan",
+      "messageId": "<f52c30e8-12db-a5a1-806e-85d2aebb20d7@getshortlisted.in>"
+    },
+    "aakif18@gmail.com": {
+      "sentAt": "2026-12-25T13:03:01.753Z",
+      "rowNumber": 186,
+      "name": "Aakif",
+      "messageId": "<095f6a93-46cf-77e2-771e-26382b4f39e7@getshortlisted.in>"
+    },
+    "ranjabhooshanharitha22@gmail.com": {
+      "sentAt": "2026-12-25T13:03:06.714Z",
+      "rowNumber": 187,
+      "name": "Haritha",
+      "messageId": "<1308b539-d422-eaaf-c1af-97474623fd63@getshortlisted.in>"
+    },
+    "hemil.jain@gmail.com": {
+      "sentAt": "2026-12-25T13:03:11.277Z",
+      "rowNumber": 188,
+      "name": "Hemil",
+      "messageId": "<4904b589-1551-5f8d-9066-8620edb5b428@getshortlisted.in>"
+    },
+    "riadaptari@gmail.com": {
+      "sentAt": "2026-12-25T13:03:15.247Z",
+      "rowNumber": 189,
+      "name": "Ria",
+      "messageId": "<a5000815-2fce-a848-53be-0721abbd9a37@getshortlisted.in>"
+    },
+    "vinayachaphekar@gmail.com": {
+      "sentAt": "2026-12-25T13:03:19.815Z",
+      "rowNumber": 190,
+      "name": "Vinaya",
+      "messageId": "<5c6a9e93-7ff0-3813-3b19-43e85a117c1b@getshortlisted.in>"
+    },
+    "jitendrajoshi660@gmail.com": {
+      "sentAt": "2026-12-25T13:03:23.868Z",
+      "rowNumber": 191,
+      "name": "Jitendra",
+      "messageId": "<15a31e29-7c48-b4b7-826f-7c409fe9af8c@getshortlisted.in>"
+    },
+    "mounika.k.reddy91@gmail.com": {
+      "sentAt": "2026-12-25T13:03:28.627Z",
+      "rowNumber": 192,
+      "name": "Mounika",
+      "messageId": "<a6c54865-d0fe-320c-0a21-2a3a8b7a1b41@getshortlisted.in>"
+    },
+    "ramscbi@yahoo.com": {
+      "sentAt": "2026-12-25T13:03:32.807Z",
+      "rowNumber": 193,
+      "name": "K",
+      "messageId": "<9442d313-30ee-1a01-327a-0755d81d1484@getshortlisted.in>"
+    },
+    "akshita004chauhan@gmail.com": {
+      "sentAt": "2026-12-25T13:03:37.088Z",
+      "rowNumber": 194,
+      "name": "Akshita",
+      "messageId": "<e0f89555-2295-38f6-f84a-17ef0e64c874@getshortlisted.in>"
+    },
+    "mikhiltp@gmail.com": {
+      "sentAt": "2026-12-25T13:03:42.052Z",
+      "rowNumber": 195,
+      "name": "Mikhil",
+      "messageId": "<5b1c6182-5ee0-bb5f-66ca-7b867f7ad8c0@getshortlisted.in>"
+    },
+    "imjsingh12071989@gmail.com": {
+      "sentAt": "2026-12-25T13:03:45.854Z",
+      "rowNumber": 196,
+      "name": "Ajay",
+      "messageId": "<44cf138f-afb9-1a0b-3d46-7933d3dd6ba4@getshortlisted.in>"
+    },
+    "kawshale@gmail.com": {
+      "sentAt": "2026-12-25T13:03:49.744Z",
+      "rowNumber": 197,
+      "name": "HareKrishna",
+      "messageId": "<d8250f22-634b-ebfd-7c7f-2bc4d63cd705@getshortlisted.in>"
+    },
+    "geetharkiran@gmail.com": {
+      "sentAt": "2026-12-25T13:03:54.780Z",
+      "rowNumber": 198,
+      "name": "Geetha",
+      "messageId": "<ff370ff8-6327-90b3-fb63-7ed630590f6a@getshortlisted.in>"
+    },
+    "kuriansimon@gmail.com": {
+      "sentAt": "2026-12-25T13:03:58.760Z",
+      "rowNumber": 199,
+      "name": "kurian",
+      "messageId": "<9e2e2db2-7bb1-8a8f-3edd-4ca1a69198cf@getshortlisted.in>"
+    },
+    "dingi0956@gmail.com": {
+      "sentAt": "2026-12-25T13:04:03.630Z",
+      "rowNumber": 200,
+      "name": "Zodingliani",
+      "messageId": "<4413dfa3-dbb2-3da2-ce54-0a7eef496a85@getshortlisted.in>"
+    },
+    "pratirtha007@gmail.com": {
+      "sentAt": "2026-12-25T13:04:08.482Z",
+      "rowNumber": 201,
+      "name": "Pratirtha",
+      "messageId": "<84bc6fb5-fc96-4b2b-d3e2-2c5001e4467d@getshortlisted.in>"
+    },
+    "rakesh.sachdeva90@gmail.com": {
+      "sentAt": "2026-12-25T13:04:13.016Z",
+      "rowNumber": 202,
+      "name": "Rakesh",
+      "messageId": "<296b8336-d86e-ad56-fae4-34dd922fd181@getshortlisted.in>"
+    },
+    "chhetrichetan@gmail.com": {
+      "sentAt": "2026-12-25T13:04:17.808Z",
+      "rowNumber": 203,
+      "name": "Chetan",
+      "messageId": "<83ffb0d9-9735-1d02-b3e4-79704536cb35@getshortlisted.in>"
+    },
+    "judybenzy12155@gmail.com": {
+      "sentAt": "2026-12-25T13:04:21.608Z",
+      "rowNumber": 204,
+      "name": "Judy",
+      "messageId": "<db6e0664-f58f-147f-c7d2-95558c0da5d3@getshortlisted.in>"
+    },
+    "baaru.ranik@gmail.com": {
+      "sentAt": "2026-12-25T13:04:26.033Z",
+      "rowNumber": 205,
+      "name": "Baaru",
+      "messageId": "<c919222c-16db-9373-0aea-a421ec4bd65d@getshortlisted.in>"
+    },
+    "aashishgmeshram@gmail.com": {
+      "sentAt": "2026-12-25T13:04:30.383Z",
+      "rowNumber": 206,
+      "name": "Aashish",
+      "messageId": "<b78f2d41-1116-0c89-5fb5-c6fb8cf554a2@getshortlisted.in>"
+    },
+    "harendra.choudhary94@gmail.com": {
+      "sentAt": "2026-12-25T13:06:31.912Z",
+      "rowNumber": 207,
+      "name": "harendra",
+      "messageId": "<a430429c-f60a-a8df-e192-ae7e44f67dfb@getshortlisted.in>"
+    },
+    "mohaneesh.59@gmail.com": {
+      "sentAt": "2026-12-25T13:06:42.559Z",
+      "rowNumber": 208,
+      "name": "Mohaneesh",
+      "messageId": "<59ca2f13-1285-66db-2cb4-8b57b11e0dec@getshortlisted.in>"
+    },
+    "shalini.chandrasekar@gmail.com": {
+      "sentAt": "2026-12-25T13:06:46.436Z",
+      "rowNumber": 209,
+      "name": "Shalini",
+      "messageId": "<3109fb98-ff6c-05e2-53a2-02a01912e620@getshortlisted.in>"
+    },
+    "swain.amarjeet@gmail.com": {
+      "sentAt": "2026-12-25T13:06:50.598Z",
+      "rowNumber": 210,
+      "name": "Amarjeet",
+      "messageId": "<7bdf48ac-dc6c-ee4e-9cc4-6ffe82b43aa5@getshortlisted.in>"
+    },
+    "bola_shankar@hotmail.com": {
+      "sentAt": "2026-12-25T13:06:54.632Z",
+      "rowNumber": 211,
+      "name": "Bola",
+      "messageId": "<e9aa0a58-16b4-e0ac-4066-d361d507c13b@getshortlisted.in>"
+    },
+    "sridhi29dash@gmail.com": {
+      "sentAt": "2026-12-25T13:06:59.527Z",
+      "rowNumber": 212,
+      "name": "Sridhi",
+      "messageId": "<1c120067-56ed-0e32-3a5a-42777e29e5d4@getshortlisted.in>"
+    },
+    "bvsrao91@gmail.com": {
+      "sentAt": "2026-12-25T13:07:04.649Z",
+      "rowNumber": 213,
+      "name": "Venkat",
+      "messageId": "<7afcfe72-bf1b-24ba-d63e-ea9b9db7c97c@getshortlisted.in>"
+    },
+    "dcruz@live.in": {
+      "sentAt": "2026-12-25T13:07:09.874Z",
+      "rowNumber": 214,
+      "name": "George",
+      "messageId": "<5488994d-e338-92cc-5c0b-9b57502668fd@getshortlisted.in>"
+    },
+    "reddipkv@yahoo.com": {
+      "sentAt": "2026-12-25T13:07:14.072Z",
+      "rowNumber": 215,
+      "name": "kalpana",
+      "messageId": "<cdd71359-852a-4d11-341c-102113ee5654@getshortlisted.in>"
+    },
+    "antarachatterjee009@gmail.com": {
+      "sentAt": "2026-12-25T13:07:18.362Z",
+      "rowNumber": 216,
+      "name": "Antara",
+      "messageId": "<4018e9c5-5eed-4bd5-2bfe-22994137613f@getshortlisted.in>"
+    },
+    "mamtha747@gmail.com": {
+      "sentAt": "2026-12-25T13:07:22.775Z",
+      "rowNumber": 217,
+      "name": "Mamtha",
+      "messageId": "<64244751-32c4-2896-b992-686bb37be5d7@getshortlisted.in>"
+    },
+    "prkmr32@gmail.com": {
+      "sentAt": "2026-12-25T13:07:27.762Z",
+      "rowNumber": 218,
+      "name": "Priya",
+      "messageId": "<85267677-9e0a-c7ac-326e-17aafc4d52d8@getshortlisted.in>"
+    },
+    "sudiptasaha241@gmail.com": {
+      "sentAt": "2026-12-25T13:07:32.400Z",
+      "rowNumber": 219,
+      "name": "Sudipta",
+      "messageId": "<bbe0e421-c2bf-d1fd-c391-78e35125d9ae@getshortlisted.in>"
+    },
+    "omprakash2266@yahoo.in": {
+      "sentAt": "2026-12-25T13:07:36.099Z",
+      "rowNumber": 220,
+      "name": "Om",
+      "messageId": "<6b16b801-fbb9-c206-a204-753501d2d686@getshortlisted.in>"
+    },
+    "malinikalaiarasans1999@gmail.com": {
+      "sentAt": "2026-12-25T13:07:40.346Z",
+      "rowNumber": 221,
+      "name": "Malini",
+      "messageId": "<c0c64404-5d38-690a-5341-2defd4fb3cd6@getshortlisted.in>"
+    },
+    "chaitanyaprabhasbantu207@gmail.com": {
+      "sentAt": "2026-12-25T13:07:44.802Z",
+      "rowNumber": 222,
+      "name": "17-207 Chaitanya",
+      "messageId": "<0dc8bbc1-319b-bb46-df2a-a2d31bd4c824@getshortlisted.in>"
+    },
+    "chitramanoharmayum@gmail.com": {
+      "sentAt": "2026-12-25T13:07:49.621Z",
+      "rowNumber": 223,
+      "name": "Chitra",
+      "messageId": "<bf23f923-681f-bae8-b070-c591d851b90b@getshortlisted.in>"
+    },
+    "jatty.patty@gmail.com": {
+      "sentAt": "2026-12-25T13:07:54.262Z",
+      "rowNumber": 224,
+      "name": "Jatin",
+      "messageId": "<803174b5-d8da-b2cc-3470-855f0bd8fe21@getshortlisted.in>"
+    },
+    "savi123k@gmail.com": {
+      "sentAt": "2026-12-25T13:07:58.900Z",
+      "rowNumber": 225,
+      "name": "savitha",
+      "messageId": "<6dc0e9bc-4c35-eb8a-00f8-80b534eb221c@getshortlisted.in>"
+    },
+    "kkjadhav72@gmail.com": {
+      "sentAt": "2026-12-25T13:08:24.505Z",
+      "rowNumber": 226,
+      "name": "kalpana",
+      "messageId": "<1c40d620-1c34-de86-0ace-3d1b2cfffd87@getshortlisted.in>"
+    },
+    "katiksharma@agnitio.in": {
+      "sentAt": "2026-12-25T13:08:34.471Z",
+      "rowNumber": 227,
+      "name": "Kartik",
+      "messageId": "<d16f765e-0c2b-1496-92c2-e22bbfd6a16b@getshortlisted.in>"
+    },
+    "sangita.hena@gmail.com": {
+      "sentAt": "2026-12-25T13:08:42.493Z",
+      "rowNumber": 228,
+      "name": "Sangita",
+      "messageId": "<cb611799-683b-c1e3-7ed7-981ee01ac7ab@getshortlisted.in>"
+    },
+    "tirumala.adida@gmail.com": {
+      "sentAt": "2026-12-25T13:08:47.675Z",
+      "rowNumber": 229,
+      "name": "tirumala",
+      "messageId": "<8424b851-b871-410c-8c74-e0cbb1a6f70c@getshortlisted.in>"
+    },
+    "misha.gupta8@gmail.com": {
+      "sentAt": "2026-12-25T13:08:52.719Z",
+      "rowNumber": 230,
+      "name": "Misha",
+      "messageId": "<7ae3d7f1-5f5f-91a1-90db-62b7ef479cd8@getshortlisted.in>"
+    },
+    "guptakhushi262@gmail.com": {
+      "sentAt": "2026-12-25T13:08:56.743Z",
+      "rowNumber": 231,
+      "name": "Kripali",
+      "messageId": "<cb65bdb4-e61e-fd6b-88b2-2470494b52b2@getshortlisted.in>"
+    },
+    "nain.anna@gmail.com": {
+      "sentAt": "2026-12-25T13:09:01.993Z",
+      "rowNumber": 232,
+      "name": "Annapurna",
+      "messageId": "<f410b957-4f5f-44d2-7ff3-82f8f0a8ae38@getshortlisted.in>"
+    },
+    "utsavsrivastav1991@gmail.com": {
+      "sentAt": "2026-12-25T13:09:06.301Z",
+      "rowNumber": 233,
+      "name": "UTSAV",
+      "messageId": "<a4ccda07-5114-67f1-7e70-9382596570d4@getshortlisted.in>"
+    },
+    "saxenalakshya0609@gmail.com": {
+      "sentAt": "2026-12-25T13:09:10.503Z",
+      "rowNumber": 234,
+      "name": "Lakshya",
+      "messageId": "<5749adbc-7ce4-d5a2-a248-371fa7e053fe@getshortlisted.in>"
+    },
+    "canavox@gmail.com": {
+      "sentAt": "2026-12-25T13:09:15.498Z",
+      "rowNumber": 235,
+      "name": "pradeep",
+      "messageId": "<aae92e40-ddb1-f5d6-ffd0-09efd1d6ed31@getshortlisted.in>"
+    },
+    "nitinmajumder@gmail.com": {
+      "sentAt": "2026-12-25T13:09:20.179Z",
+      "rowNumber": 236,
+      "name": "NITIN",
+      "messageId": "<80ad2faf-3778-46df-bd8f-75505cbc6a0d@getshortlisted.in>"
+    },
+    "kodanda2016@gmail.com": {
+      "sentAt": "2026-12-25T13:09:24.973Z",
+      "rowNumber": 237,
+      "name": "KODANDA",
+      "messageId": "<70f1f2f4-80fa-b73c-db8d-856ad5a26ac6@getshortlisted.in>"
+    },
+    "shweta.tiwarigct@gmail.com": {
+      "sentAt": "2026-12-25T13:09:28.897Z",
+      "rowNumber": 238,
+      "name": "Shweta",
+      "messageId": "<1a71b405-e6b1-d923-490d-47dbdc97424f@getshortlisted.in>"
+    },
+    "siddhivyas.jmc@gmail.com": {
+      "sentAt": "2026-12-25T13:09:33.888Z",
+      "rowNumber": 239,
+      "name": "Pawan",
+      "messageId": "<a1a8c16d-3c9f-e831-b757-d14cb5aa1132@getshortlisted.in>"
+    },
+    "jenujazil@gmail.com": {
+      "sentAt": "2026-12-25T13:09:37.641Z",
+      "rowNumber": 240,
+      "name": "Jenu",
+      "messageId": "<b844c8bf-684f-35a0-8f18-13c4e788f75d@getshortlisted.in>"
+    },
+    "biswojitsen@yahoo.co.in": {
+      "sentAt": "2026-12-25T13:09:42.295Z",
+      "rowNumber": 241,
+      "name": "SUVRA",
+      "messageId": "<8ec43415-687d-48dc-0b94-9ad258f07593@getshortlisted.in>"
+    },
+    "nehaagosai@gmail.com": {
+      "sentAt": "2026-12-25T13:09:47.154Z",
+      "rowNumber": 242,
+      "name": "Neha",
+      "messageId": "<0761a6f7-9851-1c5a-918a-eb0fc0823cbb@getshortlisted.in>"
+    },
+    "diptiparashar2006@gmail.com": {
+      "sentAt": "2026-12-25T13:09:51.409Z",
+      "rowNumber": 243,
+      "name": "dipti",
+      "messageId": "<25f15d21-9780-85b6-11da-bd56e8eaa531@getshortlisted.in>"
+    },
+    "shikhagupta121998@gmail.com": {
+      "sentAt": "2026-12-25T13:09:57.791Z",
+      "rowNumber": 244,
+      "name": "shikha",
+      "messageId": "<3964b06c-e8bb-3537-edc9-81edf6bd91e7@getshortlisted.in>"
+    },
+    "vintosh19488@gmail.com": {
+      "sentAt": "2026-12-25T13:10:05.281Z",
+      "rowNumber": 245,
+      "name": "Vinod",
+      "messageId": "<9ff38ec2-a939-2dcf-593b-1a6715d3101f@getshortlisted.in>"
+    },
+    "rupendra.tiwari@gmail.com": {
+      "sentAt": "2026-12-25T13:10:11.186Z",
+      "rowNumber": 246,
+      "name": "RUPENDRA",
+      "messageId": "<9075d829-6f6e-d644-bcbf-d6f2adf30a71@getshortlisted.in>"
+    },
+    "kawlicolney@hotmail.com": {
+      "sentAt": "2026-12-25T13:10:16.576Z",
+      "rowNumber": 247,
+      "name": "Kawlhmingthangi",
+      "messageId": "<c5801f15-2cb3-c1e3-3ba2-a5aebb95378d@getshortlisted.in>"
+    },
+    "tana.nancy@gmail.com": {
+      "sentAt": "2026-12-25T13:10:21.483Z",
+      "rowNumber": 248,
+      "name": "NANCY",
+      "messageId": "<3e2eafba-3382-823a-d6da-62fa5816644b@getshortlisted.in>"
+    },
+    "ajit.agarwal1987@gmail.com": {
+      "sentAt": "2026-12-25T13:10:26.333Z",
+      "rowNumber": 249,
+      "name": "ajit",
+      "messageId": "<82cc3077-7ff7-85d3-5559-fa3b64841650@getshortlisted.in>"
+    },
+    "durgaprasadkanigiri@gmail.com": {
+      "sentAt": "2026-12-25T13:10:44.982Z",
+      "rowNumber": 250,
+      "name": "Hema",
+      "messageId": "<8581b1a7-b17b-a7d0-4725-98935fa5b8ed@getshortlisted.in>"
+    },
+    "aditya.sudhakaran@gmail.com": {
+      "sentAt": "2026-12-25T13:10:49.062Z",
+      "rowNumber": 251,
+      "name": "Aditya",
+      "messageId": "<c85a0ec6-344d-20a5-eead-4e9d05ac9d3e@getshortlisted.in>"
+    },
+    "vivekkumar121990@gmail.com": {
+      "sentAt": "2026-12-25T13:10:53.430Z",
+      "rowNumber": 252,
+      "name": "Kanchan",
+      "messageId": "<2b7a837d-486f-d52b-c37e-55c1ce8feb79@getshortlisted.in>"
+    },
+    "aishwaryajha123@gmail.com": {
+      "sentAt": "2026-12-25T13:10:57.366Z",
+      "rowNumber": 253,
+      "name": "AISHWARYA",
+      "messageId": "<23b77969-a8e1-64bf-d910-715f056a9b3c@getshortlisted.in>"
+    },
+    "akashitasahu@gmail.com": {
+      "sentAt": "2026-12-25T13:11:01.659Z",
+      "rowNumber": 254,
+      "name": "Akashita",
+      "messageId": "<c0d085d8-b084-06fc-ccc8-e056076d6dcf@getshortlisted.in>"
+    },
+    "saurabh1purohit@yahoo.in": {
+      "sentAt": "2026-12-25T13:11:07.407Z",
+      "rowNumber": 255,
+      "name": "Saurabh",
+      "messageId": "<9ef83439-6cd5-4c44-7e15-2e8b78583875@getshortlisted.in>"
+    },
+    "gnanajanthastella@gmail.com": {
+      "sentAt": "2026-12-25T13:11:16.387Z",
+      "rowNumber": 256,
+      "name": "Amutha",
+      "messageId": "<88f40469-c6c5-c12f-181e-87d8b0d21713@getshortlisted.in>"
+    },
+    "guneshshetty89@gmail.com": {
+      "sentAt": "2026-12-25T13:13:17.728Z",
+      "rowNumber": 257,
+      "name": "Gunesh",
+      "messageId": "<5508363d-ed5e-5726-d015-8553a1d5e5db@getshortlisted.in>"
+    },
+    "sharmak109@gmail.com": {
+      "sentAt": "2026-12-25T13:13:23.376Z",
+      "rowNumber": 258,
+      "name": "Dr Kamlesh",
+      "messageId": "<665e3a8d-9cdd-59d4-e8ce-07f9b31ef655@getshortlisted.in>"
+    },
+    "tirthag@gmail.com": {
+      "sentAt": "2026-12-25T13:13:27.573Z",
+      "rowNumber": 260,
+      "name": "Tirthankar",
+      "messageId": "<7b995998-9118-ced2-34a2-6ba6fdb7f371@getshortlisted.in>"
+    },
+    "spyder8341@gmail.com": {
+      "sentAt": "2026-12-25T13:13:31.590Z",
+      "rowNumber": 261,
+      "name": "spyder",
+      "messageId": "<55661a5f-b387-78d4-8d6c-d851e23ad629@getshortlisted.in>"
+    },
+    "sridevisanniah@gmail.com": {
+      "sentAt": "2026-12-25T13:13:36.416Z",
+      "rowNumber": 262,
+      "name": "Sridevi",
+      "messageId": "<a7feceea-9c62-75d8-3984-49cc016e995f@getshortlisted.in>"
+    },
+    "theguruprasad1977@gmail.com": {
+      "sentAt": "2026-12-25T13:13:43.372Z",
+      "rowNumber": 263,
+      "name": "Guruprasad",
+      "messageId": "<13acfb6e-a6ae-5167-fff8-003e421278c9@getshortlisted.in>"
+    },
+    "alok_9329@rediffmail.com": {
+      "sentAt": "2026-12-25T13:13:50.532Z",
+      "rowNumber": 264,
+      "name": "Alok",
+      "messageId": "<723e14ac-76b4-f723-a510-9d744300db0b@getshortlisted.in>"
+    },
+    "urvashi.nirmal@yshoo.com": {
+      "sentAt": "2026-12-25T13:13:55.441Z",
+      "rowNumber": 265,
+      "name": "Urvashi",
+      "messageId": "<8ca6d729-2bec-20e5-d1a1-e0ca4840ac98@getshortlisted.in>"
+    },
+    "kpsk_prasanth@yahoo.com": {
+      "sentAt": "2026-12-25T13:14:00.456Z",
+      "rowNumber": 266,
+      "name": "Kalapala",
+      "messageId": "<5f8f582c-161c-e534-e287-4b77f54dfca4@getshortlisted.in>"
+    },
+    "anita23april@gmail.com": {
+      "sentAt": "2026-12-25T13:14:05.110Z",
+      "rowNumber": 267,
+      "name": "Anita",
+      "messageId": "<04673951-aa4a-1b98-14eb-335f5aef0cd8@getshortlisted.in>"
+    },
+    "gjamtani@gmail.com": {
+      "sentAt": "2026-12-25T13:14:09.635Z",
+      "rowNumber": 268,
+      "name": "Gopal",
+      "messageId": "<83e67ea0-d4bd-2e33-9a67-7f136f683dad@getshortlisted.in>"
+    },
+    "poojaiswal29@gmail.com": {
+      "sentAt": "2026-12-25T13:14:14.698Z",
+      "rowNumber": 269,
+      "name": "Pooja",
+      "messageId": "<d9b1a760-3c0f-073f-72e8-8419380f01e1@getshortlisted.in>"
+    },
+    "dharanii18@gmail.com": {
+      "sentAt": "2026-12-25T13:14:19.609Z",
+      "rowNumber": 270,
+      "name": "Dharanii.",
+      "messageId": "<3cf6d1e8-8133-2f47-d134-c240f7892d3a@getshortlisted.in>"
+    },
+    "srinivasuluchekka@yahoo.com": {
+      "sentAt": "2026-12-25T13:14:23.805Z",
+      "rowNumber": 271,
+      "name": "Srinivasulu",
+      "messageId": "<badbef8f-bfec-f6df-340b-fec30c1d83d9@getshortlisted.in>"
+    },
+    "shanmupilot@gmail.com": {
+      "sentAt": "2026-12-25T13:14:28.691Z",
+      "rowNumber": 272,
+      "name": "shanmuga",
+      "messageId": "<28cc700f-0214-87a9-eef6-28bae9977559@getshortlisted.in>"
+    },
+    "manmeetarora60@gmail.com": {
+      "sentAt": "2026-12-25T13:14:33.752Z",
+      "rowNumber": 273,
+      "name": "Manmeet",
+      "messageId": "<231b461b-8891-0c27-4ebf-b2e823bdfb44@getshortlisted.in>"
+    },
+    "rksh.p777@gmail.com": {
+      "sentAt": "2026-12-25T13:14:38.079Z",
+      "rowNumber": 274,
+      "name": "Pramod",
+      "messageId": "<d3ba8c68-45a8-fa1d-4457-76de3cf5522b@getshortlisted.in>"
+    },
+    "nityanand01@gmail.com": {
+      "sentAt": "2026-12-25T13:14:43.063Z",
+      "rowNumber": 275,
+      "name": "Nitya",
+      "messageId": "<6720885e-27cc-d74b-69f8-4fdc78e8612b@getshortlisted.in>"
+    },
+    "jaydeepp813@gmail.com": {
+      "sentAt": "2026-12-25T13:14:47.053Z",
+      "rowNumber": 276,
+      "name": "Godhani",
+      "messageId": "<2a763d1c-dd6b-a578-9869-76bce13a4e4a@getshortlisted.in>"
+    },
+    "meritik8292@gmail.com": {
+      "sentAt": "2026-12-25T13:14:51.592Z",
+      "rowNumber": 277,
+      "name": "Ritik",
+      "messageId": "<c25010f9-6bcf-0176-fa67-81c6c6ede8bb@getshortlisted.in>"
+    },
+    "ushampujar@gmail.com": {
+      "sentAt": "2026-12-25T13:14:56.538Z",
+      "rowNumber": 278,
+      "name": "Usha",
+      "messageId": "<943d47b6-0c6a-032d-6776-e32a286ef330@getshortlisted.in>"
+    },
+    "mahiagarwal1403@gmail.com": {
+      "sentAt": "2026-12-25T13:15:00.749Z",
+      "rowNumber": 279,
+      "name": "Mahi",
+      "messageId": "<b376b7c6-667b-e6bf-8178-8de5ae06a84a@getshortlisted.in>"
+    },
+    "sachindantani03@gmail.com": {
+      "sentAt": "2026-12-25T13:15:05.406Z",
+      "rowNumber": 280,
+      "name": "Sachin",
+      "messageId": "<a77ba07e-3432-02f8-4652-77b91689d796@getshortlisted.in>"
+    },
+    "kjayachandran6@gmail.com": {
+      "sentAt": "2026-12-25T13:15:10.375Z",
+      "rowNumber": 281,
+      "name": "Kanchana",
+      "messageId": "<3c73f40e-6b81-dffc-942c-e3bdb6cdc8ab@getshortlisted.in>"
+    },
+    "rkanagavel@yahoo.com": {
+      "sentAt": "2026-12-25T13:15:15.561Z",
+      "rowNumber": 282,
+      "name": "Kanagavel",
+      "messageId": "<5d28b57f-3183-76ac-1a8b-e98766c46dd4@getshortlisted.in>"
+    },
+    "85farhad@gmail.com": {
+      "sentAt": "2026-12-25T13:15:20.335Z",
+      "rowNumber": 283,
+      "name": "Farhad",
+      "messageId": "<b7b9edf6-d532-55b3-2e6a-0e8023497531@getshortlisted.in>"
+    },
+    "suglatwala.saba@gmail.com": {
+      "sentAt": "2026-12-25T13:15:24.487Z",
+      "rowNumber": 284,
+      "name": "Daniyal",
+      "messageId": "<3c751e6b-ca9e-8af5-2dc1-3511860e745c@getshortlisted.in>"
+    },
+    "namz.jacob@gmail.com": {
+      "sentAt": "2026-12-25T13:15:43.019Z",
+      "rowNumber": 285,
+      "name": "Namitha",
+      "messageId": "<a35da817-6f8d-8444-1d0e-310729b89aa2@getshortlisted.in>"
+    },
+    "upendrasinghdumr11985@gmail.com": {
+      "sentAt": "2026-12-25T13:16:01.294Z",
+      "rowNumber": 286,
+      "name": "Upendra",
+      "messageId": "<f789e3ff-5952-c88d-bba4-a2be077cd7ba@getshortlisted.in>"
+    },
+    "shanu2459@gmail.com": {
+      "sentAt": "2026-12-25T13:16:06.403Z",
+      "rowNumber": 287,
+      "name": "Shalini",
+      "messageId": "<5cf27c87-45a9-a207-ead3-480976506cb2@getshortlisted.in>"
+    },
+    "nmurali8989@gmail.com": {
+      "sentAt": "2026-12-25T13:16:10.566Z",
+      "rowNumber": 288,
+      "name": "N",
+      "messageId": "<66160b23-48de-1a83-3d63-b12f7306c747@getshortlisted.in>"
+    },
+    "archanasharon94@gmail.com": {
+      "sentAt": "2026-12-25T13:16:15.809Z",
+      "rowNumber": 289,
+      "name": "Archana",
+      "messageId": "<90b260ea-fc9f-c87b-e4ac-8870aa155f03@getshortlisted.in>"
+    },
+    "bsrathore.ecb@gmail.com": {
+      "sentAt": "2026-12-25T13:16:19.862Z",
+      "rowNumber": 290,
+      "name": "Balwant",
+      "messageId": "<9471c674-bcc3-6a88-1307-b48623897209@getshortlisted.in>"
+    },
+    "anumukh2014@gmail.com": {
+      "sentAt": "2026-12-25T13:16:23.601Z",
+      "rowNumber": 291,
+      "name": "ANUSUA",
+      "messageId": "<53af522d-94f4-ac3a-faf9-e2d09dfc3582@getshortlisted.in>"
+    },
+    "dipika95@gmail.com": {
+      "sentAt": "2026-12-25T13:16:28.193Z",
+      "rowNumber": 292,
+      "name": "Dipika",
+      "messageId": "<ad2908b8-6e3f-07e4-bb49-2360a9bb6585@getshortlisted.in>"
+    },
+    "chaitanyakalla727@gmail.com": {
+      "sentAt": "2026-12-25T13:16:32.514Z",
+      "rowNumber": 293,
+      "name": "chaitanya",
+      "messageId": "<fee5d84f-2050-13d2-ee0b-db43727d2255@getshortlisted.in>"
+    },
+    "aishwaryadamugade3@gmail.com": {
+      "sentAt": "2026-12-25T13:16:37.378Z",
+      "rowNumber": 294,
+      "name": "Aishwarya",
+      "messageId": "<1ea4d27d-0c54-6416-f52e-54417cc4ba82@getshortlisted.in>"
+    },
+    "akbarnazar2020@gmail.com": {
+      "sentAt": "2026-12-25T13:16:41.813Z",
+      "rowNumber": 295,
+      "name": "Akbar",
+      "messageId": "<caf1e20b-1a7c-ab67-9bf0-e51503a1fce3@getshortlisted.in>"
+    },
+    "meghal1610@gmail.com": {
+      "sentAt": "2026-12-25T13:16:45.664Z",
+      "rowNumber": 296,
+      "name": "Meghal",
+      "messageId": "<7a18fd9e-8459-b22f-a724-4d7946530ef2@getshortlisted.in>"
+    },
+    "mendesrosh@gmail.com": {
+      "sentAt": "2026-12-25T13:16:50.546Z",
+      "rowNumber": 297,
+      "name": "Rosh",
+      "messageId": "<b4ca962b-f7ec-4ade-a20f-92cccf658f17@getshortlisted.in>"
+    },
+    "sr981342@gmail.com": {
+      "sentAt": "2026-12-25T13:16:55.416Z",
+      "rowNumber": 298,
+      "name": "Sunny",
+      "messageId": "<aefb52c8-0aa4-9b2f-bc76-43f4b88adfa6@getshortlisted.in>"
+    },
+    "girishchoudhary111975@gmail.com": {
+      "sentAt": "2026-12-25T13:17:00.451Z",
+      "rowNumber": 299,
+      "name": "Girish",
+      "messageId": "<e70541b6-28b2-439e-f099-01418f15f066@getshortlisted.in>"
+    },
+    "simiss183@gmail.com": {
+      "sentAt": "2026-12-25T13:17:04.964Z",
+      "rowNumber": 300,
+      "name": "Simran kaur",
+      "messageId": "<542e3cda-93f0-4849-6f5b-9c3c964c99c9@getshortlisted.in>"
+    },
+    "tiwarivinay06@gmail.com": {
+      "sentAt": "2026-12-25T13:17:09.096Z",
+      "rowNumber": 301,
+      "name": "Vinay",
+      "messageId": "<3cabca5e-7568-f5e7-f23e-284b4241af41@getshortlisted.in>"
+    },
+    "mistorejpl@gmail.com": {
+      "sentAt": "2026-12-25T13:17:13.996Z",
+      "rowNumber": 302,
+      "name": "nitish",
+      "messageId": "<a13f89d8-3753-bc2c-4338-4e19907aae6a@getshortlisted.in>"
+    },
+    "mukeshcallidus@gmail.com": {
+      "sentAt": "2026-12-25T13:17:18.053Z",
+      "rowNumber": 303,
+      "name": "mukeshthevar",
+      "messageId": "<87ee7722-3ee9-25a7-6b38-7c63d14171b1@getshortlisted.in>"
+    },
+    "swetha.cjain@gmail.com": {
+      "sentAt": "2026-12-25T13:17:22.616Z",
+      "rowNumber": 304,
+      "name": "Swetha",
+      "messageId": "<1a959797-00d5-217c-ee92-bfba7412ef03@getshortlisted.in>"
+    },
+    "j.cardoz@rediffmail.com": {
+      "sentAt": "2026-12-25T13:17:27.583Z",
+      "rowNumber": 305,
+      "name": "John",
+      "messageId": "<b12e3276-78a7-ccc2-5732-19af3f221e06@getshortlisted.in>"
+    },
+    "oberoisonam299@gmail.com": {
+      "sentAt": "2026-12-25T13:17:32.228Z",
+      "rowNumber": 306,
+      "name": "Sonam",
+      "messageId": "<1bc9119b-9312-8156-5c42-eb4f20007861@getshortlisted.in>"
+    },
+    "shikha.dua29@gmail.com": {
+      "sentAt": "2026-12-25T13:17:36.825Z",
+      "rowNumber": 307,
+      "name": "Shikha",
+      "messageId": "<c45bccb6-c797-07c2-287c-f20e571fe5f6@getshortlisted.in>"
+    },
+    "vikysharma4@gmail.com": {
+      "sentAt": "2026-12-25T13:19:38.111Z",
+      "rowNumber": 308,
+      "name": "Vikas Kumar Sharma",
+      "messageId": "<8e49e472-70c9-4432-8c0e-a9a4b5b4bad2@getshortlisted.in>"
+    },
+    "oralcare2008@gmail.com": {
+      "sentAt": "2026-12-25T13:19:44.059Z",
+      "rowNumber": 309,
+      "name": "Dr Anil",
+      "messageId": "<279e67b3-2c45-1e02-2972-c303c88ae9bf@getshortlisted.in>"
+    },
+    "piasharma.923@gmail.com": {
+      "sentAt": "2026-12-25T13:19:48.425Z",
+      "rowNumber": 310,
+      "name": "Priyanka",
+      "messageId": "<cbc4a20b-c405-7d9a-afd0-6ac36847e2cc@getshortlisted.in>"
+    },
+    "gkbhanja@gmail.com": {
+      "sentAt": "2026-12-25T13:19:52.491Z",
+      "rowNumber": 311,
+      "name": "GAUTAM",
+      "messageId": "<f94344ac-f732-5ef1-85ca-ebdd11620879@getshortlisted.in>"
+    },
+    "bhavanipulimamidi@gmail.com": {
+      "sentAt": "2026-12-25T13:19:56.945Z",
+      "rowNumber": 312,
+      "name": "p",
+      "messageId": "<6f47936a-1554-8f85-fd92-469257219826@getshortlisted.in>"
+    },
+    "utkarsh200@rediffmail.com": {
+      "sentAt": "2026-12-25T13:20:01.824Z",
+      "rowNumber": 313,
+      "name": "Kumar",
+      "messageId": "<ab2fcc8b-38c0-fa9c-6890-cdda929d157b@getshortlisted.in>"
+    },
+    "girija0208@gmail.com": {
+      "sentAt": "2026-12-25T13:20:07.151Z",
+      "rowNumber": 314,
+      "name": "Girija",
+      "messageId": "<38b8ea1d-f502-78b8-3473-1fc5a9480599@getshortlisted.in>"
+    },
+    "f6mail@rediffmail.com": {
+      "sentAt": "2026-12-25T13:20:11.335Z",
+      "rowNumber": 315,
+      "name": "Vihaan",
+      "messageId": "<44a1bcc8-8b89-ac6d-7dfa-32fd2ba8f701@getshortlisted.in>"
+    },
+    "gcrao1956@gmail.com": {
+      "sentAt": "2026-12-25T13:20:15.466Z",
+      "rowNumber": 316,
+      "name": "CHIDANANDA",
+      "messageId": "<f2b68018-b3dd-47b7-d82a-6bfe36254a8b@getshortlisted.in>"
+    },
+    "nageswar4u@gmail.com": {
+      "sentAt": "2026-12-25T13:20:19.707Z",
+      "rowNumber": 317,
+      "name": "NageswaraRao",
+      "messageId": "<eec003f4-677b-4907-974e-2d2af2b24824@getshortlisted.in>"
+    },
+    "kritikaojha@gmail.com": {
+      "sentAt": "2026-12-25T13:20:24.390Z",
+      "rowNumber": 318,
+      "name": "Kritika",
+      "messageId": "<1ce37b30-3eca-a8d8-3e0f-45de510eb0db@getshortlisted.in>"
+    },
+    "nishantyadav2512@gmail.com": {
+      "sentAt": "2026-12-25T13:20:28.412Z",
+      "rowNumber": 319,
+      "name": "Nishant",
+      "messageId": "<c919b0c6-57da-714e-65f0-3e0ff996cdd4@getshortlisted.in>"
+    },
+    "kundan.agrawalla@gmail.com": {
+      "sentAt": "2026-12-25T13:20:32.149Z",
+      "rowNumber": 320,
+      "name": "Kundan",
+      "messageId": "<36410fe8-232f-d37c-42a7-fb7f99b22c0c@getshortlisted.in>"
+    },
+    "sreelalnair1504@gmail.com": {
+      "sentAt": "2026-12-25T13:20:51.031Z",
+      "rowNumber": 321,
+      "name": "Sreelal",
+      "messageId": "<4cbc2c80-799b-4b7f-6886-d9aa96ae4e9e@getshortlisted.in>"
+    },
+    "prateek.shakya814@gmail.com": {
+      "sentAt": "2026-12-25T13:20:55.582Z",
+      "rowNumber": 322,
+      "name": "Prateek",
+      "messageId": "<25e625dc-7e2c-cd29-623a-96ccca65c2c6@getshortlisted.in>"
+    },
+    "surya.r17@fms.edu": {
+      "sentAt": "2026-12-25T13:21:00.227Z",
+      "rowNumber": 323,
+      "name": "Surya",
+      "messageId": "<ebbb51de-715c-3997-5de2-ad18c6051186@getshortlisted.in>"
+    },
+    "hflrafeeq@yahoo.com": {
+      "sentAt": "2026-12-25T13:21:04.549Z",
+      "rowNumber": 324,
+      "name": "Shaik",
+      "messageId": "<4acf42f5-a685-846b-0a41-a80d24eae369@getshortlisted.in>"
+    },
+    "dipa0606@gmail.com": {
+      "sentAt": "2026-12-25T13:21:08.477Z",
+      "rowNumber": 325,
+      "name": "Deepa",
+      "messageId": "<09eff2f1-05c5-f511-81d4-73730fe9bfe3@getshortlisted.in>"
+    },
+    "swamihritika@gmail.com": {
+      "sentAt": "2026-12-25T13:21:12.283Z",
+      "rowNumber": 326,
+      "name": "Sinki",
+      "messageId": "<e6fc9919-f837-5089-4fe4-d4483b516fa4@getshortlisted.in>"
+    },
+    "bdrahul73@gmail.com": {
+      "sentAt": "2026-12-25T13:21:16.376Z",
+      "rowNumber": 328,
+      "name": "Rahul",
+      "messageId": "<4e96797b-db21-a6a1-5e5a-fac639572411@getshortlisted.in>"
+    },
+    "docsubhapradha@yahoo.com": {
+      "sentAt": "2026-12-25T13:21:21.246Z",
+      "rowNumber": 329,
+      "name": "Subhapradha",
+      "messageId": "<989f9e41-f89b-ab49-b894-a539452c0fd2@getshortlisted.in>"
+    },
+    "kavitha.binu@rediffmail.com": {
+      "sentAt": "2026-12-25T13:21:26.117Z",
+      "rowNumber": 330,
+      "name": "Kavitha",
+      "messageId": "<b1e457c1-d5b4-35e2-3ce3-f7469d824f03@getshortlisted.in>"
+    },
+    "s.testengineer@gmail.com": {
+      "sentAt": "2026-12-25T13:21:30.333Z",
+      "rowNumber": 331,
+      "name": "Shalini Chopra",
+      "messageId": "<de367121-ebff-9886-064d-32a0bc13cb77@getshortlisted.in>"
+    },
+    "ahmedbasha.bujji@gmail.com": {
+      "sentAt": "2026-12-25T13:21:34.793Z",
+      "rowNumber": 332,
+      "name": "Ahmed",
+      "messageId": "<43594477-7485-0c85-362c-106616892cc4@getshortlisted.in>"
+    },
+    "umeshengg11@gmail.com": {
+      "sentAt": "2026-12-25T13:21:39.747Z",
+      "rowNumber": 333,
+      "name": "Umesh",
+      "messageId": "<04cc0140-c371-f79e-6e26-fd0664078890@getshortlisted.in>"
+    },
+    "kritee.simplicity@gmail.com": {
+      "sentAt": "2026-12-25T13:21:47.041Z",
+      "rowNumber": 334,
+      "name": "Kritee",
+      "messageId": "<f55fe9d2-97de-efe7-d959-669dec58333e@getshortlisted.in>"
+    },
+    "maithili.patki@yahoo.in": {
+      "sentAt": "2026-12-25T13:21:51.577Z",
+      "rowNumber": 335,
+      "name": "Maithili",
+      "messageId": "<05c756ac-65d2-2a69-ce4f-3a15600c65ae@getshortlisted.in>"
+    },
+    "vipinyadav4700@gmail.com": {
+      "sentAt": "2026-12-25T13:21:56.451Z",
+      "rowNumber": 336,
+      "name": "Vipin",
+      "messageId": "<1e636af5-f70f-df93-914e-4dbc5641baec@getshortlisted.in>"
+    },
+    "epharma2019@gmail.com": {
+      "sentAt": "2026-12-25T13:22:01.175Z",
+      "rowNumber": 337,
+      "name": "Sugandha",
+      "messageId": "<bdaa2acf-70f8-16d3-9ad3-1b735d54103d@getshortlisted.in>"
+    },
+    "aayushkumarnm11@gmail.com": {
+      "sentAt": "2026-12-25T13:22:05.984Z",
+      "rowNumber": 338,
+      "name": "Neelam",
+      "messageId": "<5ca8a3d6-9236-e081-2180-bd0e37c7a1f9@getshortlisted.in>"
+    },
+    "shijinrp4@gmail.com": {
+      "sentAt": "2026-12-25T13:22:09.958Z",
+      "rowNumber": 339,
+      "name": "Shijin",
+      "messageId": "<953ec69d-c3f7-5187-2324-0c3e1343e06f@getshortlisted.in>"
+    },
+    "abuhuzaifahmintorian@gmail.com": {
+      "sentAt": "2026-12-25T13:22:14.935Z",
+      "rowNumber": 340,
+      "name": "abu",
+      "messageId": "<957efee2-b8ca-105d-da9b-f77322b0b695@getshortlisted.in>"
+    },
+    "manoj.kumar31194@gmail.com": {
+      "sentAt": "2026-12-25T13:22:19.192Z",
+      "rowNumber": 341,
+      "name": "Manoj",
+      "messageId": "<ced9af0e-5472-b16a-0a14-b52fad44867f@getshortlisted.in>"
+    },
+    "anuban87@gmail.com": {
+      "sentAt": "2026-12-25T13:22:24.399Z",
+      "rowNumber": 342,
+      "name": "Anuradha",
+      "messageId": "<54bbed41-2859-0be9-abb9-1278dd6d0cbb@getshortlisted.in>"
+    },
+    "shahhpurna@gmail.com": {
+      "sentAt": "2026-12-25T13:22:28.472Z",
+      "rowNumber": 344,
+      "name": "PURNA",
+      "messageId": "<4e12f870-afc0-cec9-643a-10858a146bed@getshortlisted.in>"
+    },
+    "garg.roma@rediffmail.com": {
+      "sentAt": "2026-12-25T13:22:32.587Z",
+      "rowNumber": 345,
+      "name": "Roma",
+      "messageId": "<a543657f-5b95-619e-a8a9-282d21b8ef08@getshortlisted.in>"
+    },
+    "yashsawaitul56@gmail.com": {
+      "sentAt": "2026-12-25T13:22:37.243Z",
+      "rowNumber": 346,
+      "name": "Yash",
+      "messageId": "<7c49fe88-1fa7-465c-ddf7-838a6106a4df@getshortlisted.in>"
+    },
+    "ddhaivat9@gmail.com": {
+      "sentAt": "2026-12-25T13:22:41.601Z",
+      "rowNumber": 347,
+      "name": "Dhaivat",
+      "messageId": "<1c312b0b-89bf-e188-05c3-1b08116568e4@getshortlisted.in>"
+    },
+    "singhal.meghna88@gmail.com": {
+      "sentAt": "2026-12-25T13:22:45.511Z",
+      "rowNumber": 348,
+      "name": "Meghna",
+      "messageId": "<0fcbd42c-e039-f634-f7a3-216a7afe21bd@getshortlisted.in>"
+    },
+    "guriyakumarikne@gmail.com": {
+      "sentAt": "2026-12-25T13:22:50.313Z",
+      "rowNumber": 349,
+      "name": "Guriyakumri",
+      "messageId": "<4d6e41e4-626a-4af0-25d7-7ca64db48cc9@getshortlisted.in>"
+    },
+    "kusha.g@myntra.com": {
+      "sentAt": "2026-12-25T13:22:54.890Z",
+      "rowNumber": 350,
+      "name": "Kusha",
+      "messageId": "<676e13ed-01a6-2d5d-356f-85d4ddbafb9c@getshortlisted.in>"
+    },
+    "akashku724@gmail.com": {
+      "sentAt": "2026-12-25T13:22:59.125Z",
+      "rowNumber": 351,
+      "name": "AKASH",
+      "messageId": "<1babe4e1-4064-eb38-b340-e40dfaa0b150@getshortlisted.in>"
+    },
+    "moon.munia@gmail.com": {
+      "sentAt": "2026-12-25T13:23:03.757Z",
+      "rowNumber": 352,
+      "name": "Munia",
+      "messageId": "<e2e934d9-a451-2581-8271-72a99660aec8@getshortlisted.in>"
+    },
+    "smk1976@gmail.com": {
+      "sentAt": "2026-12-25T13:23:08.104Z",
+      "rowNumber": 353,
+      "name": "Selvamuthukumar",
+      "messageId": "<09ac5792-e4e2-a003-1c7e-8455728fe3a8@getshortlisted.in>"
+    },
+    "sushilparihar7@gmail.com": {
+      "sentAt": "2026-12-25T13:23:12.797Z",
+      "rowNumber": 354,
+      "name": "SUSHIL",
+      "messageId": "<81e13d65-a7a4-3173-5c2f-5d144703cefb@getshortlisted.in>"
+    },
+    "deeksha2022@gmail.com": {
+      "sentAt": "2026-12-25T13:23:16.808Z",
+      "rowNumber": 355,
+      "name": "Deeksha",
+      "messageId": "<ace54adf-fc6f-253a-ec9d-40bd9ca53c7e@getshortlisted.in>"
+    },
+    "ishani.ghosh.aec@gmail.com": {
+      "sentAt": "2026-12-25T13:23:22.048Z",
+      "rowNumber": 356,
+      "name": "Ishani",
+      "messageId": "<54bc5dc6-e23d-ff48-4735-e1165c88e8e4@getshortlisted.in>"
+    },
+    "atrikotaldrive@gmail.com": {
+      "sentAt": "2026-12-25T13:23:26.640Z",
+      "rowNumber": 357,
+      "name": "atri",
+      "messageId": "<2bc24878-9ec9-541e-9cc3-742bf609440f@getshortlisted.in>"
+    },
+    "arjuncec@gmail.com": {
+      "sentAt": "2026-12-25T13:23:31.350Z",
+      "rowNumber": 358,
+      "name": "Shayana",
+      "messageId": "<08f03736-ab96-f513-100d-e0d78115eabc@getshortlisted.in>"
+    },
+    "sdebayan@yahoo.com": {
+      "sentAt": "2026-12-25T13:23:35.998Z",
+      "rowNumber": 359,
+      "name": "Debayan",
+      "messageId": "<4e665cac-d2ea-b1e2-ab03-9cef6e59aac0@getshortlisted.in>"
     }
   },
   "bounced": {
@@ -70,6 +2122,11 @@
       "detectedAt": "2026-12-23T17:49:16.000Z",
       "category": "Mailbox Full",
       "reason": "said: 452-4.2.2 The recipient's inbox is out of storage space. Please"
+    },
+    "www.sima20@yahoo.com": {
+      "detectedAt": "2026-12-24T14:06:33.000Z",
+      "category": "Mailbox Full",
+      "reason": "<www.sima20@yahoo.com>: host mta7.am0.yahoodns.net[67.195.228.109] said: 552 1"
     }
   },
   "optedOut": {},
@@ -158,6 +2215,28 @@
       "sheetUpdated": false,
       "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
       "sentFolderNote": "Saved 3/3 to INBOX.Sent",
+      "sampleErrors": []
+    },
+    {
+      "dateIst": "2026-12-25",
+      "runIso": "2026-12-25T12:48:09.583Z",
+      "mode": "LIVE",
+      "senderEmail": "hello@getshortlisted.in",
+      "dailyLimit": 300,
+      "schedulePhase": "Week 1 (Day 1 of 7 — 300/day)",
+      "totalSheetRows": 194962,
+      "attempted": 300,
+      "sent": 300,
+      "failed": 0,
+      "newBounces": 1,
+      "newOptOuts": 0,
+      "skippedDuplicates": 10719,
+      "skippedSuppressed": 4,
+      "totalSentAllTime": 358,
+      "remainingLeads": 183939,
+      "sheetUpdated": false,
+      "sheetUpdateNote": "Read-only public sheet (duplicates locked in automation/state.json)",
+      "sentFolderNote": "Saved 300/300 to INBOX.Sent",
       "sampleErrors": []
     }
   ]
