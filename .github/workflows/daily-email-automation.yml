@@ -1,9 +1,11 @@
 name: Daily Email Outreach Automation
 
 on:
-  # Runs every day at 10:30 UTC = 4:00 PM IST (Asia/Kolkata = UTC+5:30)
+  # Off-peak odd minutes avoid GitHub's heavily congested :00 / :30 cron drops.
+  # Primary: 10:23 UTC = 3:53 PM IST | Backup: 11:37 UTC = 5:07 PM IST (skips in seconds if primary already ran)
   schedule:
-    - cron: '30 10 * * *'
+    - cron: '23 10 * * *'
+    - cron: '37 11 * * *'
 
   # Allows manual test runs from GitHub -> Actions -> Run workflow
   workflow_dispatch:
@@ -101,10 +103,12 @@ jobs:
             else
               export IMAP_ENABLED="${VAR_IMAP_ENABLED:-true}"
             fi
+            export SKIP_IF_ALREADY_RAN_TODAY="false"
           else
             export DRY_RUN="${VAR_DRY_RUN:-false}"
             export DAILY_LIMIT="$VAR_DAILY_LIMIT"
             export IMAP_ENABLED="${VAR_IMAP_ENABLED:-true}"
+            export SKIP_IF_ALREADY_RAN_TODAY="true"
           fi
           npx tsx scripts/daily-runner.ts
 

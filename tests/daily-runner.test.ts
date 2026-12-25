@@ -698,3 +698,96 @@ test('Sent folder IMAP sync: appends RFC 2822 copy for every live send, skips on
   });
 });
 
+test('Backup cron guard: skips duplicate scheduled run on same IST day, runs again next day, ignores manual override', async () => {
+  await withTempDir(async (dir) => {
+    const statePath = path.join(dir, 'state.json');
+    const auditCsvPath = path.join(dir, 'audit-log.csv');
+    let sheetFetchCount = 0;
+    let smtpSendCount = 0;
+
+    const baseConfig: DailyRunnerConfig = {
+      smtpHost: '127.0.0.1',
+      smtpPort: 465,
+      smtpUser: 'hello@getshortlisted.in',
+      smtpPass: 'pass',
+      fromName: 'Team GetShortlisted',
+      auditToEmail: 'founder@getshortlisted.in',
+      googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWx/edit',
+      imapEnabled: false,
+      imapHost: 'imap.hostinger.com',
+      imapPort: 993,
+      imapUser: 'hello@getshortlisted.in',
+      imapPass: 'pass',
+      imapDaysBack: 14,
+      saveToSent: false,
+      dailyLimit: 300,
+      explicitDailyLimitOverride: false,
+      week1DailyLimit: 300,
+      afterWeek1DailyLimit: 490,
+      warmupDays: 7,
+      minDelayMs: 0,
+      maxDelayMs: 0,
+      batchPauseEvery: 50,
+      batchPauseMs: 0,
+      maxFailureStreak: 5,
+      maxRetryAttempts: 3,
+      dryRun: false,
+      skipIfAlreadyRanTodayIst: true,
+      statePath,
+      auditCsvPath,
+    };
+
+    const depsFor = (iso: string) => ({
+      createTransporter: async () => ({
+        async sendMail() {
+          smtpSendCount++;
+          return { messageId: `<m-${smtpSendCount}@test>` };
+        },
+      }),
+      fetchSheet: async () => {
+        sheetFetchCount++;
+        return {
+          spreadsheetId: '1AbCdEfGhIjKlMnOpQrStUvWx',
+          tabName: 'Sheet1',
+          headers: ['Name', 'Email'],
+          rows: [
+            { rowNumber: 2, email: 'd1@example.com', name: 'Asha', fields: {} },
+            { rowNumber: 3, email: 'd2@example.com', name: 'Bala', fields: {} },
+          ],
+          mode: 'public_csv' as const,
+        };
+      },
+      sleep: async () => {},
+      now: () => new Date(iso),
+      log: () => {},
+    });
+
+    // 1. Primary manual override does NOT lock lastScheduledRunDateIst
+    await runDailyAutomation(
+      { ...baseConfig, explicitDailyLimitOverride: true, dailyLimit: 1 },
+      depsFor('2026-12-25T09:00:00Z')
+    );
+    assert.equal(loadState(statePath).lastScheduledRunDateIst, undefined);
+
+    // 2. Primary scheduled run on Dec 25 sends remaining lead & records lastScheduledRunDateIst
+    const primary = await runDailyAutomation(baseConfig, depsFor('2026-12-25T10:23:00Z'));
+    assert.equal(primary.summary.sent, 1);
+    assert.equal(loadState(statePath).lastScheduledRunDateIst, '2026-12-25');
+    assert.equal(loadState(statePath).campaignStartDateIst, '2026-12-25');
+    const fetchesAfterPrimary = sheetFetchCount;
+    const sendsAfterPrimary = smtpSendCount;
+
+    // 3. Backup scheduled run later the same IST day exits immediately with 0 I/O and 0 emails
+    const backup = await runDailyAutomation(baseConfig, depsFor('2026-12-25T11:37:00Z'));
+    assert.equal(backup.summary.sent, 0);
+    assert.equal(sheetFetchCount, fetchesAfterPrimary);
+    assert.equal(smtpSendCount, sendsAfterPrimary);
+    assert.match(backup.summary.sheetUpdateNote, /already completed today/i);
+
+    // 4. Next IST day scheduled run executes normally
+    await runDailyAutomation(baseConfig, depsFor('2026-12-26T10:23:00Z'));
+    assert.equal(loadState(statePath).lastScheduledRunDateIst, '2026-12-26');
+    assert.equal(sheetFetchCount, fetchesAfterPrimary + 1);
+  });
+});
+

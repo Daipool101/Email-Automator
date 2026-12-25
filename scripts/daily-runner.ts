@@ -80,6 +80,7 @@ export interface DailyRunnerConfig {
   maxFailureStreak: number;
   maxRetryAttempts: number;
   dryRun: boolean;
+  skipIfAlreadyRanTodayIst?: boolean;
   statePath: string;
   auditCsvPath: string;
 }
@@ -221,6 +222,7 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): DailyRu
     maxFailureStreak: parsePositiveInt(env.MAX_FAILURE_STREAK, 10, 1),
     maxRetryAttempts: parsePositiveInt(env.MAX_RETRY_ATTEMPTS, 3, 1),
     dryRun,
+    skipIfAlreadyRanTodayIst: parseBool(env.SKIP_IF_ALREADY_RAN_TODAY, false),
     statePath: env.STATE_PATH || DEFAULT_STATE_PATH,
     auditCsvPath: env.AUDIT_CSV_PATH || DEFAULT_AUDIT_CSV_PATH,
   };
@@ -322,6 +324,41 @@ export async function runDailyAutomation(
     overrideLimit: config.dailyLimit,
   });
   const effectiveDailyLimit = schedule.effectiveLimit;
+
+  // Safe backup-cron guard: if today's scheduled/full daily batch already completed, exit in seconds
+  if (
+    config.skipIfAlreadyRanTodayIst &&
+    !config.dryRun &&
+    !config.explicitDailyLimitOverride &&
+    state.lastScheduledRunDateIst === dateIst
+  ) {
+    log(`Scheduled batch already completed for ${dateIst} (IST) — skipping duplicate backup trigger.`);
+    return {
+      summary: {
+        dateIst,
+        runIso: runTime.toISOString(),
+        mode: 'LIVE',
+        senderEmail: config.smtpUser || '(skipped)',
+        dailyLimit: effectiveDailyLimit,
+        schedulePhase: `${schedule.schedulePhase} (Already ran today — skipped)`,
+        totalSheetRows: 0,
+        attempted: 0,
+        sent: 0,
+        failed: 0,
+        newBounces: 0,
+        newOptOuts: 0,
+        skippedDuplicates: 0,
+        skippedSuppressed: 0,
+        totalSentAllTime: Object.keys(state.sent).length,
+        remainingLeads: 0,
+        sheetUpdated: false,
+        sheetUpdateNote: 'Skipped — daily batch already completed today',
+        sentFolderNote: 'Skipped — daily batch already completed today',
+        sampleErrors: [],
+      },
+      state,
+    };
+  }
 
   // Record the campaign start date on the first live non-override run
   if (!config.dryRun && !config.explicitDailyLimitOverride && !state.campaignStartDateIst) {
@@ -626,6 +663,13 @@ export async function runDailyAutomation(
   };
 
   if (!config.dryRun) {
+    if (
+      !config.explicitDailyLimitOverride &&
+      !stoppedEarlyReason &&
+      (sentCount > 0 || selection.totalEligible === 0)
+    ) {
+      state.lastScheduledRunDateIst = dateIst;
+    }
     state.dailyHistory.push(summary);
     // Keep last 365 daily audit summaries in JSON
     if (state.dailyHistory.length > 365) {

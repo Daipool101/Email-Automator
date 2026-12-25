@@ -29,6 +29,7 @@ export interface FailedEntry {
 export interface AutomationState {
   version: 1;
   campaignStartDateIst?: string;
+  lastScheduledRunDateIst?: string;
   sent: Record<string, SentEntry>;
   bounced: Record<string, BounceEntry>;
   optedOut: Record<string, OptOutEntry>;
@@ -75,6 +76,10 @@ export function loadState(filePath = DEFAULT_STATE_PATH): AutomationState {
     campaignStartDateIst:
       typeof parsed?.campaignStartDateIst === 'string' && parsed.campaignStartDateIst.trim()
         ? parsed.campaignStartDateIst.trim()
+        : undefined,
+    lastScheduledRunDateIst:
+      typeof parsed?.lastScheduledRunDateIst === 'string' && parsed.lastScheduledRunDateIst.trim()
+        ? parsed.lastScheduledRunDateIst.trim()
         : undefined,
     sent: parsed?.sent && typeof parsed.sent === 'object' ? parsed.sent : {},
     bounced: parsed?.bounced && typeof parsed.bounced === 'object' ? parsed.bounced : {},
