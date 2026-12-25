@@ -22,10 +22,37 @@ export interface DetectedOptOut {
   detectedAt: string;
 }
 
+export interface RecoveredSentRecipient {
+  email: string;
+  sentAt: string;
+  messageId?: string;
+}
+
 export interface MailboxScanResult {
   bounces: DetectedBounce[];
   optOuts: DetectedOptOut[];
+  recoveredSent?: RecoveredSentRecipient[];
   scannedMessages: number;
+}
+
+export function isOutreachSubject(subject: string): boolean {
+  return /are recruiters finding you on naukri\?/i.test(subject || '');
+}
+
+/**
+ * Attaches mandatory 'error' and 'close' listeners to any ImapFlow/EventEmitter socket
+ * so an idle socket timeout (e.g. during cooldown pauses) can never crash the Node process.
+ */
+export function attachImapErrorHandlers(
+  emitter: { on(event: string, listener: (...args: any[]) => void): unknown },
+  onDisconnect?: (err?: unknown) => void
+): void {
+  emitter.on('error', (err) => {
+    if (onDisconnect) onDisconnect(err);
+  });
+  emitter.on('close', () => {
+    if (onDisconnect) onDisconnect();
+  });
 }
 
 /**
@@ -102,6 +129,7 @@ export async function scanMailboxForSuppressions(config: {
   pass: string;
   daysBack?: number;
   maxMessages?: number;
+  sentFolder?: string;
 }): Promise<MailboxScanResult> {
   if (!isValidEmail(config.user)) {
     throw new Error('IMAP_USER must be a valid email address.');
@@ -129,11 +157,13 @@ export async function scanMailboxForSuppressions(config: {
       rejectUnauthorized: true,
     },
     logger: false,
-    socketTimeout: 35000,
+    socketTimeout: 60000,
   });
+  attachImapErrorHandlers(client);
 
   const bounceMap = new Map<string, DetectedBounce>();
   const optOutMap = new Map<string, DetectedOptOut>();
+  const recoveredSentMap = new Map<string, RecoveredSentRecipient>();
   let scannedMessages = 0;
 
   try {
@@ -212,7 +242,53 @@ export async function scanMailboxForSuppressions(config: {
     } finally {
       lock.release();
     }
-    await client.logout();
+
+    // Best-effort crash recovery: read recent outreach headers from Sent folder
+    // so any emails delivered before a hard runner crash are never re-sent.
+    try {
+      const mailboxes = await client.list();
+      const sentPath = resolveSentFolderName(
+        mailboxes.map((m) => ({ path: m.path, specialUse: m.specialUse })),
+        config.sentFolder
+      );
+      const sentLock = await client.getMailboxLock(sentPath);
+      try {
+        const sentSince = new Date(Date.now() - Math.min(daysBack, 3) * 24 * 60 * 60 * 1000);
+        const sentUids = await client.search({ since: sentSince });
+        if (sentUids && sentUids.length > 0) {
+          const recentSent = sentUids.slice(-2000);
+          const selfAddr = config.user.trim().toLowerCase();
+          for await (const msg of client.fetch(recentSent, {
+            uid: true,
+            envelope: true,
+          })) {
+            const subj = msg.envelope?.subject || '';
+            if (!isOutreachSubject(subj)) continue;
+            const sentAt =
+              msg.envelope?.date instanceof Date
+                ? msg.envelope.date.toISOString()
+                : msg.envelope?.date
+                ? String(msg.envelope.date)
+                : new Date().toISOString();
+            const messageId = msg.envelope?.messageId || undefined;
+            for (const recipient of msg.envelope?.to || []) {
+              const addr = (recipient.address || '').trim().toLowerCase();
+              if (addr && isValidEmail(addr) && addr !== selfAddr && !recoveredSentMap.has(addr)) {
+                recoveredSentMap.set(addr, { email: addr, sentAt, messageId });
+              }
+            }
+          }
+        }
+      } finally {
+        sentLock.release();
+      }
+    } catch {
+      // Non-fatal: Sent recovery must never abort bounce/opt-out scanning
+    }
+
+    if (client.usable) {
+      await client.logout();
+    }
   } catch (err) {
     try {
       client.close();
@@ -225,6 +301,7 @@ export async function scanMailboxForSuppressions(config: {
   return {
     bounces: Array.from(bounceMap.values()),
     optOuts: Array.from(optOutMap.values()),
+    recoveredSent: Array.from(recoveredSentMap.values()),
     scannedMessages,
   };
 }
@@ -306,7 +383,13 @@ export class ImapSentAppender implements SentFolderAppenderLike {
       auth: { user: this.user, pass: this.pass },
       tls: { servername: validatedHost.hostname, rejectUnauthorized: true },
       logger: false,
-      socketTimeout: 35000,
+      socketTimeout: 60000,
+    });
+    attachImapErrorHandlers(client, () => {
+      if (this.client === client) {
+        this.client = null;
+        this.sentFolder = null;
+      }
     });
 
     await client.connect();
@@ -327,7 +410,7 @@ export class ImapSentAppender implements SentFolderAppenderLike {
       await client.append(folder, rawMime, ['\\Seen'], date);
       return folder;
     } catch {
-      // One clean reconnect retry in case Hostinger closed the idle IMAP socket during a cooldown pause
+      // One clean reconnect retry in case Hostinger closed the idle IMAP socket
       await this.close();
       const { client, folder } = await this.ensureConnected();
       await client.append(folder, rawMime, ['\\Seen'], date);
@@ -338,9 +421,14 @@ export class ImapSentAppender implements SentFolderAppenderLike {
   async close(): Promise<void> {
     const c = this.client;
     this.client = null;
+    this.sentFolder = null;
     if (!c) return;
     try {
-      await c.logout();
+      if (c.usable) {
+        await c.logout();
+      } else {
+        c.close();
+      }
     } catch {
       try {
         c.close();

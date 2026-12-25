@@ -106,6 +106,7 @@ export interface DailyRunnerDeps {
     user: string;
     pass: string;
     daysBack?: number;
+    sentFolder?: string;
   }) => Promise<MailboxScanResult>;
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
@@ -402,6 +403,7 @@ export async function runDailyAutomation(
         user: config.imapUser,
         pass: config.imapPass,
         daysBack: config.imapDaysBack,
+        sentFolder: config.imapSentFolder,
       });
 
       for (const b of scanResult.bounces) {
@@ -423,8 +425,22 @@ export async function runDailyAutomation(
           newOptOuts++;
         }
       }
+      let recoveredCount = 0;
+      for (const r of scanResult.recoveredSent || []) {
+        if (!state.sent[r.email]) {
+          state.sent[r.email] = {
+            sentAt: r.sentAt,
+            rowNumber: 0,
+            messageId: r.messageId,
+          };
+          delete state.failed[r.email];
+          recoveredCount++;
+        }
+      }
       log(
-        `IMAP scan complete (${scanResult.scannedMessages} messages): ${newBounces} new bounce(s), ${newOptOuts} new opt-out(s).`
+        `IMAP scan complete (${scanResult.scannedMessages} messages): ${newBounces} new bounce(s), ${newOptOuts} new opt-out(s)${
+          recoveredCount > 0 ? `, ${recoveredCount} already-sent lead(s) recovered from Sent folder` : ''
+        }.`
       );
     } catch (err: any) {
       log(`IMAP scan skipped due to error: ${err?.message || 'unknown error'}`);
@@ -559,6 +575,9 @@ export async function runDailyAutomation(
         });
 
         if (sentCount % 25 === 0 || sentCount === selection.batch.length) {
+          if (!config.dryRun) {
+            saveStateAtomic(state, config.statePath);
+          }
           log(`Progress: ${sentCount}/${selection.batch.length} sent.`);
         }
       } catch (err: any) {
@@ -596,6 +615,10 @@ export async function runDailyAutomation(
       // Pace sending between messages
       if (i < selection.batch.length - 1) {
         if (sentCount > 0 && sentCount % config.batchPauseEvery === 0) {
+          // Close the idle IMAP socket before sleeping so Hostinger never times it out mid-cooldown
+          if (sentAppender) {
+            await sentAppender.close();
+          }
           log(`Cooldown pause after ${sentCount} emails (${config.batchPauseMs}ms)...`);
           if (config.batchPauseMs > 0) await sleep(config.batchPauseMs);
         } else {

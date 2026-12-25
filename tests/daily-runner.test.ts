@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -23,8 +24,10 @@ import {
   parseCsvToLeads,
 } from '../scripts/googleSheets.ts';
 import {
+  attachImapErrorHandlers,
   isBounceMessage,
   isOptOutReply,
+  isOutreachSubject,
   resolveSentFolderName,
   stripQuotedReplyText,
 } from '../scripts/imapScanner.ts';
@@ -852,6 +855,113 @@ test('Multi-recipient AUDIT_TO_EMAIL: parses comma-separated emails, deduplicate
     );
 
     assert.deepEqual(sentTo, ['prospect@example.com', 'owner@example.com, lead2@example.com']);
+  });
+});
+
+test('IMAP crash protection: handles socket timeout error events safely, closes Sent socket before cooldown, and recovers Sent recipients', async () => {
+  // 1. EventEmitter emitting 'error' (ETIMEOUT) must NOT crash when handler is attached
+  const mockImap = new EventEmitter();
+  let disconnects = 0;
+  attachImapErrorHandlers(mockImap, () => disconnects++);
+  mockImap.emit('error', Object.assign(new Error('Socket timeout'), { code: 'ETIMEOUT' }));
+  mockImap.emit('close');
+  assert.equal(disconnects, 2);
+
+  // 2. isOutreachSubject matches outreach emails only (never Daily Email Audit)
+  assert.equal(isOutreachSubject('Priya, are recruiters finding you on Naukri?'), true);
+  assert.equal(isOutreachSubject('Are recruiters finding you on Naukri?'), true);
+  assert.equal(isOutreachSubject('Daily Email Audit (2026-12-25): 300/300 Sent — DONE'), false);
+  assert.equal(isOutreachSubject('Hi there'), false);
+
+  // 3. Cooldown pause closes Sent appender BEFORE sleeping, and recoveredSent prevents duplicates
+  await withTempDir(async (dir) => {
+    const timeline: string[] = [];
+    const sentEmails: string[] = [];
+    const statePath = path.join(dir, 'state.json');
+
+    const res = await runDailyAutomation(
+      {
+        smtpHost: '127.0.0.1',
+        smtpPort: 465,
+        smtpUser: 'hello@getshortlisted.in',
+        smtpPass: 'pass',
+        fromName: 'Team GetShortlisted',
+        auditToEmail: 'owner@example.com',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWx/edit',
+        imapEnabled: true,
+        imapHost: 'imap.hostinger.com',
+        imapPort: 993,
+        imapUser: 'hello@getshortlisted.in',
+        imapPass: 'pass',
+        imapDaysBack: 14,
+        saveToSent: true,
+        dailyLimit: 10,
+        explicitDailyLimitOverride: true,
+        week1DailyLimit: 300,
+        afterWeek1DailyLimit: 490,
+        warmupDays: 7,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        batchPauseEvery: 2,
+        batchPauseMs: 5,
+        maxFailureStreak: 5,
+        maxRetryAttempts: 3,
+        dryRun: false,
+        statePath,
+        auditCsvPath: path.join(dir, 'audit-log.csv'),
+      },
+      {
+        createTransporter: async () => ({
+          async sendMail(mail) {
+            if (mail.to !== 'owner@example.com') sentEmails.push(mail.to);
+            return { messageId: `<id-${sentEmails.length}@test>` };
+          },
+        }),
+        createSentAppender: () => ({
+          async append() {
+            timeline.push('append');
+            return 'INBOX.Sent';
+          },
+          async close() {
+            timeline.push('close');
+          },
+        }),
+        scanMailbox: async () => ({
+          scannedMessages: 7,
+          bounces: [],
+          optOuts: [],
+          recoveredSent: [
+            {
+              email: 'already-sent-before-crash@example.com',
+              sentAt: '2026-12-25T12:25:00Z',
+              messageId: '<prev@getshortlisted.in>',
+            },
+          ],
+        }),
+        fetchSheet: async () => ({
+          spreadsheetId: '1AbCdEfGhIjKlMnOpQrStUvWx',
+          tabName: 'Sheet1',
+          headers: ['Name', 'Email'],
+          rows: [
+            { rowNumber: 2, email: 'already-sent-before-crash@example.com', name: 'Prev', fields: {} },
+            { rowNumber: 3, email: 'n1@example.com', name: 'One', fields: {} },
+            { rowNumber: 4, email: 'n2@example.com', name: 'Two', fields: {} },
+            { rowNumber: 5, email: 'n3@example.com', name: 'Three', fields: {} },
+          ],
+          mode: 'public_csv',
+        }),
+        sleep: async (ms) => {
+          if (ms === 5) timeline.push('cooldown-sleep');
+        },
+        log: () => {},
+      }
+    );
+
+    assert.deepEqual(sentEmails, ['n1@example.com', 'n2@example.com', 'n3@example.com']);
+    assert.equal(res.summary.sent, 3);
+    assert.ok(loadState(statePath).sent['already-sent-before-crash@example.com']);
+    // Must close Sent socket BEFORE cooldown sleep, then append again after cooldown, then close in finally
+    assert.deepEqual(timeline, ['append', 'append', 'close', 'cooldown-sleep', 'append', 'close']);
   });
 });
 
