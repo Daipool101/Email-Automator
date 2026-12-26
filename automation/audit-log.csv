@@ -4,3 +4,4 @@ DateIST,Mode,DailyLimit,Attempted,Sent,Failed,NewBounces,NewOptOuts,SkippedDupli
 2026-12-24,LIVE,2,2,2,0,0,0,10664,4,5,184292,false,
 2026-12-24,LIVE,3,3,3,0,0,0,10666,4,8,184289,false,
 2026-12-25,LIVE,300,300,300,0,1,0,10719,4,358,183939,false,
+2026-12-26,LIVE,300,300,300,0,10,0,11019,4,658,183639,false,
